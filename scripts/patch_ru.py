@@ -2,7 +2,7 @@
 """
 Патч зеркала ipkorotkov.ru (репо ipkorotkov-ru, workflow mirror.yml).
 Запускается в GitHub Actions ПОСЛЕ шага скачивания сайта: python3 scripts/patch_ru.py site/
-Делает 6 вещей:
+Делает:
   1. Чинит битые внутренние ссылки, которые wget портит при конвертации
      (index.html%3Fp=N.html и slug.html -> рабочие адреса).
   2. Вставляет на главную блок "Полезные статьи" (перед копирайтом в футере).
@@ -13,6 +13,11 @@
      иначе после отправки заявки клиент попадает на 404).
   6. Переводит английские строки интерфейса на русский (Previous/Next, CATEGORIES,
      Tags, Search, No responses yet, email в форме комментариев, имя автора admin).
+  7. Рубрика: отображаемое имя "Без рубрики" -> "Статьи" (WP недоступен напрямую).
+  8. Дата публикации в мете поста ведёт на архив даты (тонкая страница-дубль) —
+     заменяем ссылку на канонический адрес самого поста.
+  9. noindex для страниц-дублей: архивы дат /2026/MM/DD/ и wget-снимки ?p=ID,
+     ?page_id=NN, ?kubio-preview=...
 Идемпотентен: повторный запуск не дублирует блоки.
 """
 import sys, os, re, glob, html
@@ -159,6 +164,54 @@ def translate_ui(text, stats):
         stats["translate:author-admin"] = stats.get("translate:author-admin", 0) + n
     return text
 
+
+# ---------- 7) Рубрика: "Без рубрики" -> "Статьи" ----------
+# WP-REST закрыт, посты в WP висят в uncategorized — переименовываем только отображение.
+# Ссылка остаётся на /category/uncategorized/ (страница зеркала существует и работает).
+CATEGORY_RENAMES = [("Без рубрики", "Статьи")]
+
+def rename_category(text, stats):
+    for old, new in CATEGORY_RENAMES:
+        n = text.count(old)
+        if n:
+            text = text.replace(old, new)
+            stats[f"category:{old}->{new}"] = stats.get(f"category:{old}->{new}", 0) + n
+    return text
+
+
+# ---------- 8) Дата в мете поста -> ссылка на сам пост ----------
+# В мете поста дата обёрнута в <span class="metadata-item"><a href="../2026/MM/DD/...">.
+# Архив даты — тонкая страница-дубль; в мете заменяем на канонический адрес поста.
+# Только первое вхождение (мета в начале страницы), другие даты на странице не трогаем.
+META_DATE_RE = re.compile(r'(<span class="metadata-item">[\s\S]{0,200}?<a href=")\.\./2026/\d+/\d+/index\.html(")')
+
+def fix_meta_date_link(text, slug, stats):
+    text, n = META_DATE_RE.subn(rf'\g<1>{BASE}/{slug}/\g<2>', text, count=1)
+    if n:
+        stats[f"meta-date->{slug}"] = stats.get(f"meta-date->{slug}", 0) + n
+    return text
+
+
+# ---------- 9) noindex для страниц-дублей ----------
+# Архивы дат (/2026/MM/DD/) и wget-снимки постов/главной под ?p=ID, ?page_id=NN, ?kubio-preview=... —
+# тот же контент под другими адресами, в sitemap не входят. Не даем им попадать в индекс.
+NOINDEX_MARK = '<meta name="robots" content="noindex, follow">'
+
+def is_duplicate_page(rel):
+    return (rel.startswith("2026/")
+            or "?p=" in rel or "%3Fp=" in rel
+            or "?page_id=" in rel or "?kubio-preview=" in rel)
+
+def add_noindex(text, stats):
+    if 'name="robots"' in text:
+        return text
+    new_text, n = re.subn(r'<head[^>]*>', lambda m: m.group(0) + "\n" + NOINDEX_MARK, text, count=1)
+    if n:
+        stats["noindex"] = stats.get("noindex", 0) + 1
+        text = new_text
+    return text
+
+
 def main(site_dir):
     report = []
     for path in sorted(glob.glob(os.path.join(site_dir, "**", "*.html"), recursive=True)):
@@ -177,6 +230,18 @@ def main(site_dir):
 
         # 1b) перевод английских строк интерфейса (везде)
         text = translate_ui(text, stats)
+
+        # 1c) рубрика: переименовать "Без рубрики" -> "Статьи"
+        text = rename_category(text, stats)
+
+        # 1d) дата в мете поста -> ссылка на сам пост
+        slug_dir = rel.split("/")[0]
+        if rel.endswith("index.html") and slug_dir in ST:
+            text = fix_meta_date_link(text, slug_dir, stats)
+
+        # 1e) noindex для архивов дат и wget-дублей ?p=/?page_id/?kubio-preview
+        if is_duplicate_page(rel):
+            text = add_noindex(text, stats)
 
         # 2) страница Услуги не патчим (она наша), только главная и статьи
         name = os.path.basename(path)
@@ -231,7 +296,7 @@ def main(site_dir):
     else:
         print(f"WARNING: {thanks_src} not found — thanks.html not created")
 
-    # 5) sitemap: добавить /uslugi/
+    # 5) sitemap: добавить /uslugi/ (посты slug-URL в него входит из WP, архивы дат и ?p= — не добавляем: дубли)
     sm_path = os.path.join(site_dir, "sitemap.xml")
     if os.path.exists(sm_path):
         with open(sm_path, encoding="utf-8") as f:
@@ -254,6 +319,9 @@ def main(site_dir):
                 left += 1
         if re.search(r'(?:\.\./)+index\.html%3Fp=(119|188|408|409|410)\.html', t):
             print(f"WARNING leftover p= link: {path}")
+            left += 1
+        if re.search(r'<a href="\.\./2026/\d+/\d+/index\.html"', t) and os.path.relpath(path, site_dir).replace(os.sep, "/").split("/")[0] in ST:
+            print(f"WARNING leftover date link: {path}")
             left += 1
     print("leftover broken links:", left)
     return 0 if left == 0 else 1

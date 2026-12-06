@@ -23,8 +23,11 @@
   10. Карточки "Примеры работ": добавляет ряд из 3 карточек (втулки/вкладыши) для
      городов со спросом — Королёв, Зеленоград, Клин (запросы вида "токарные работы
      в <город>" ведут на главную, усиливаем её городскими кейсами).
-  11. Города со спросом: перечисляет их перед таблицей ПВЗ СДЭК на главной и
-     выделяет жирным строки таблицы с этими городами.
+  11. Города со спросом: перечисляет их перед таблицей ПВЗ СДЭК на главной,
+     выделяет жирным их строки в таблице, удаляет строки городов без спроса
+     (таблица остаётся справочником городов с реальным спросом), добавляет
+     телефон горячей линии СДЭК (запросы "телефон сдэк" ведут на наш сайт).
+     На /dostavka_i_regiony/ — блок с телефоном СДЭК + наш телефон.
 Идемпотентен: повторный запуск не дублирует блоки.
 """
 import sys, os, re, glob, html
@@ -109,7 +112,7 @@ def fix_broken_links(text):
     # canonical: wget свёл "https://ipkorotkov.ru/" к относительному index.html — вернуть абсолютный
     def canon_repl(m):
         return m.group(1) + BASE + "/" + m.group(3)
-    text, nc = re.subn(r'(<link[^>]*rel="canonical"[^>]*href=")(?:\.\./)*(?:[^"/]*)(index\.html)(")', canon_repl, text)
+    text, nc = re.subn(r'(<link[^>]*rel="canonical"[^>]*href=")(?:\.\./)*(?:[^"]*)(index\.html)(")', canon_repl, text)
     if nc:
         stats["canonical"] = stats.get("canonical", 0) + nc
     return text, stats
@@ -264,8 +267,8 @@ def insert_examples_cards(text, stats):
         return text
     start = text.rfind("<div", 0, r)
     depth, end = 0, -1
-    for m in re.finditer(r"<div\b|</div>", text[start:]):
-        if m.group(0) == "</div>":
+    for m in re.finditer(r"<div\b|</div", text[start:]):
+        if m.group(0) == "</div":
             depth -= 1
             if depth == 0:
                 end = start + m.end()
@@ -308,20 +311,96 @@ DEMAND_CITIES = [
     "Солнечногорск", "Щелково", "Щербинка", "Электроугли", "Коломна",
     "Химки", "Мытищи", "Красногорск", "Подольск", "Королев", "Клин", "Зеленоград",
 ]
-DEMAND_NOTE = ('<!-- demand-cities-note -->\n'
+DEMAND_NOTE_V1 = ('<!-- demand-cities-note -->\n'
                '  <p>Города со стабильным спросом на токарные работы — Балашиха, Одинцово,\n'
                '  Люберцы, Электросталь, Троицк, Раменское, Чехов, Домодедово, Видное,\n'
                '  Сергиев Посад, Истра, Егорьевск и другие — отмечены в таблице жирным.\n'
                '  Изготовим деталь по чертежу и привезём в ближайший пункт выдачи.</p>\n\n')
 
+DEMAND_NOTE = ('<!-- demand-cities-note -->\n'
+               '  <p>Города со стабильным спросом на токарные работы — Балашиха, Одинцово,\n'
+               '  Люберцы, Электросталь, Троицк, Раменское, Чехов, Домодедово, Видное,\n'
+               '  Сергиев Посад, Истра, Егорьевск и другие — отмечены в таблице жирным.\n'
+               '  Телефон горячей линии СДЭК: <a href="tel:88002500405">8 800 250-04-05</a>\n'
+               '  (бесплатно по России), контакт-центр: +7 (495) 009-04-05.\n'
+               '  Изготовим деталь по чертежу и привезём в ближайший пункт выдачи:\n'
+               '  <a href="tel:+79051521638">+7-905-152-16-38</a> (ИП Коротков С.В.).</p>\n\n')
+
 def insert_demand_note(text, stats):
     if "demand-cities-note" in text:
+        # апгрейд ноты v1 (без телефона СДЭК) -> v2 на живом сайте
+        if DEMAND_NOTE_V1 in text:
+            stats["demand-cities-note-upgrade"] = 1
+            return text.replace(DEMAND_NOTE_V1, DEMAND_NOTE, 1)
         return text
     i = text.find('<div class="metal-table-wrap">')
     if i == -1:
         return text
     stats["demand-cities-note"] = 1
     return text[:i] + DEMAND_NOTE + text[i:]
+
+def trim_demand_table(text, stats):
+    """Удалить из таблицы ПВЗ строки городов без спроса (спрос по Вордстату, 30 дней)."""
+    if "demand-table-trimmed" in text:
+        return text
+    s = text.find('<div class="metal-table-wrap">')
+    if s == -1:
+        return text
+    e = text.find('</table>', s)
+    if e == -1:
+        return text
+    seg = text[s:e]
+    keep = {c.split(",")[0].strip().lower() for c in DEMAND_CITIES}
+    # населённые пункты, привязанные к городам со спросом (районы Москвы,
+    # поглощённые/прилегающие города) — не удаляем, спрос покрывает основной город
+    DEMAND_AREA_ALIAS = {
+        "железнодорожный": "балашиха",
+        "климовск": "подольск",
+        "томилино": "люберцы",
+        "малаховка": "люберцы",
+        "обухово": "ногинск",
+        "тарасково": "наро-фоминск",
+        "ново-переделкино": "москва",
+        "северный (москва)": "москва",
+        "солнцево": "москва",
+        "румянцево": "москва",
+        "некрасовка": "москва",
+        "московский": "москва",
+        "сходня": "химки",
+        "химки новые": "химки",
+    }
+    removed = 0
+    for row in re.findall(r'<tr>.*?</tr>', seg, re.S):
+        m = re.search(r'<td>(.*?)</td>', row)
+        if m is None:
+            continue  # строка заголовка th
+        cell = re.sub(r'<[^>]+>', "", m.group(1))
+        city = cell.split(",")[0].strip().lower()
+        if city not in keep and city not in DEMAND_AREA_ALIAS:
+            seg = seg.replace(row, "", 1)
+            removed += 1
+    if removed:
+        stats["demand-table-trimmed"] = removed
+        seg = seg.replace('<div class="metal-table-wrap">',
+                          '<div class="metal-table-wrap"><!-- demand-table-trimmed -->', 1)
+        return text[:s] + seg + text[e:]
+    return text
+
+def insert_cdek_phone(text, stats):
+    """На странице доставки: телефон СДЭК (ловим запросы "телефон сдэк") + наш телефон."""
+    if "cdek-phone-note" in text:
+        return text
+    i = text.find("</h1>")
+    if i == -1:
+        return text
+    j = i + len("</h1>")
+    block = ('\n<!-- cdek-phone-note -->\n'
+             '<p><strong>Телефон горячей линии СДЭК: <a href="tel:88002500405">8 800 250-04-05</a></strong> —'
+             ' бесплатно по России, контакт-центр: +7 (495) 009-04-05. Пункты выдачи СДЭК,'
+             ' куда мы отвозим заказы, перечислены в таблице ниже. Заказать токарные работы'
+             ' с доставкой: <a href="tel:+79051521638">+7-905-152-16-38</a> (ИП Коротков С.В.).</p>\n')
+    stats["cdek-phone-note"] = 1
+    return text[:j] + block + text[j:]
 
 def highlight_demand_cities(text, stats):
     n_total = 0
@@ -370,6 +449,10 @@ def main(site_dir):
         if is_duplicate_page(rel):
             text = add_noindex(text, stats)
 
+        # 1f) страница доставки: телефон СДЭК + наш телефон
+        if rel == "dostavka_i_regiony/index.html":
+            text = insert_cdek_phone(text, stats)
+
         # 2) страница Услуги не патчим (она наша), только главная и статьи
         name = os.path.basename(path)
         if name == "index.html":
@@ -377,9 +460,10 @@ def main(site_dir):
             if is_home:
                 # 10) карточки "Примеры работ" для городов со спросом (втулки/вкладыши)
                 text = insert_examples_cards(text, stats)
-                # 11) города со спросом в блоке ПВЗ СДЭК
+                # 11) города со спросом в блоке ПВЗ СДЭК + телефон СДЭК + трим таблицы
                 text = insert_demand_note(text, stats)
                 text = highlight_demand_cities(text, stats)
+                text = trim_demand_table(text, stats)
                 block = links_block(None,
                     extra_note='Нужна деталь? Звоните <a href="tel:+79051521638" style="color:#b06f10;font-weight:600;">+7-905-152-16-38</a> или пишите в сообщения группы «Металлообработка в России».')
                 text, inserted = insert_before_marker(text, "© 2026 Металлообработка", block)

@@ -20,6 +20,11 @@
      адрес самого поста.
   9. noindex для страниц-дублей: архивы дат /2026/MM/DD/ и wget-снимки ?p=ID,
      ?page_id=NN, ?kubio-preview=...
+  10. Карточки "Примеры работ": добавляет ряд из 3 карточек (втулки/вкладыши) для
+     городов со спросом — Королёв, Зеленоград, Клин (запросы вида "токарные работы
+     в <город>" ведут на главную, усиливаем её городскими кейсами).
+  11. Города со спросом: перечисляет их перед таблицей ПВЗ СДЭК на главной и
+     выделяет жирным строки таблицы с этими городами.
 Идемпотентен: повторный запуск не дублирует блоки.
 """
 import sys, os, re, glob, html
@@ -219,6 +224,121 @@ def add_noindex(text, stats):
     return text
 
 
+# ---------- 10) Карточки "Примеры работ": города со спросом ----------
+# Копируем ряд из 3 колонок (style-local-133) с заменой подписей, фото, alt и размеров.
+# Все фото существуют в wp-content/uploads/2026/10/ на зеркале.
+EXAMPLES_MARKER = '<!-- examples-cards-extra -->'
+
+NEW_CARDS = [
+    # (старый текст подписи, новый текст, старое имя файла, новое имя файла, alt)
+    ("Выполнили партию деталей из дюрали для предприятия в Химках",
+     "Изготовление втулок для предприятия в Королёве",
+     "i-1.webp", "i-3.webp",
+     "Изготовление втулок на заказ Королёв"),
+    ("Для Подольска из стали",
+     "Вкладыши для заказчика из Зеленограда",
+     "AdobeStock_2186259951-2.jpeg", "para_val_vtulka_1-150x150.jpeg",
+     "Изготовление вкладышей на заказ Зеленоград"),
+    ("Токарная обработка по чертежам заказчика из Мытищ, нержавейка",
+     "Втулки и вкладыши для предприятия в Клину",
+     "NY7gmyfvQoMC-1920-c68fc2c0.webp", "izgotovlenie-vtulok-na-zakaz-e1650221854202.jpg",
+     "Втулки и вкладыши на заказ Клин"),
+]
+IMG_SIZES = {
+    "i-3.webp": (1280, 720),
+    "para_val_vtulka_1-150x150.jpeg": (150, 150),
+    "izgotovlenie-vtulok-na-zakaz-e1650221854202.jpg": (1024, 591),
+}
+
+def insert_examples_cards(text, stats):
+    if EXAMPLES_MARKER in text:
+        return text
+    if "Примеры работ для заказчиков" not in text:
+        return text
+    anchor = NEW_CARDS[0][0]
+    a = text.find(anchor)
+    if a == -1:
+        return text
+    r = text.rfind('data-kubio="kubio/row"', 0, a)
+    if r == -1:
+        return text
+    start = text.rfind("<div", 0, r)
+    depth, end = 0, -1
+    for m in re.finditer(r"<div\b|</div>", text[start:]):
+        if m.group(0) == "</div>":
+            depth -= 1
+            if depth == 0:
+                end = start + m.end()
+                break
+        else:
+            depth += 1
+    if end == -1:
+        return text
+    row = text[start:end]
+    if any(old not in row for old, _, _, _, _ in NEW_CARDS):
+        return text
+    new_row = row
+    new_row = re.sub(r'\ssrcset="[^"]*"', "", new_row)
+    new_row = re.sub(r'\ssizes="[^"]*"', "", new_row)
+    for old_text, new_text, old_img, new_img, alt in NEW_CARDS:
+        new_row = new_row.replace(old_text, new_text)
+        url = f"wp-content/uploads/2026/10/{new_img}"
+        w, h = IMG_SIZES[new_img]
+        def img_repl(m, old_img=old_img, new_img=new_img, alt=alt, url=url, w=w, h=h):
+            tag = m.group(0)
+            if old_img not in tag:
+                return tag
+            tag = re.sub(r'(src=")[^"]*(")', lambda mm: mm.group(1) + url + mm.group(2), tag, count=1)
+            tag = tag.replace('alt=""', f'alt="{alt}"', 1)
+            tag = re.sub(r'width="\d+"', f'width="{w}"', tag, count=1)
+            tag = re.sub(r'height="\d+"', f'height="{h}"', tag, count=1)
+            return tag
+        new_row = re.sub(r'<img [^>]*>', img_repl, new_row)
+    stats["examples-cards-extra"] = 3
+    return text[:end] + EXAMPLES_MARKER + new_row + text[end:]
+
+
+# ---------- 11) Города со спросом: таблица ПВЗ СДЭК на главной ----------
+DEMAND_CITIES = [
+    "Балашиха", "Одинцово", "Люберцы", "Электросталь", "Троицк, Московская область",
+    "Раменское", "Чехов", "Можайск", "Сергиев Посад", "Истра", "Егорьевск",
+    "Домодедово", "Кашира", "Долгопрудный", "Видное", "Наро-Фоминск",
+    "Орехово-Зуево", "Дзержинский", "Звенигород", "Апрелевка", "Воскресенск",
+    "Лобня", "Нахабино", "Жуковский", "Ногинск", "Дмитров", "Дубна",
+    "Солнечногорск", "Щелково", "Щербинка", "Электроугли", "Коломна",
+    "Химки", "Мытищи", "Красногорск", "Подольск", "Королев", "Клин", "Зеленоград",
+]
+DEMAND_NOTE = ('<!-- demand-cities-note -->\n'
+               '  <p>Города со стабильным спросом на токарные работы — Балашиха, Одинцово,\n'
+               '  Люберцы, Электросталь, Троицк, Раменское, Чехов, Домодедово, Видное,\n'
+               '  Сергиев Посад, Истра, Егорьевск и другие — отмечены в таблице жирным.\n'
+               '  Изготовим деталь по чертежу и привезём в ближайший пункт выдачи.</p>\n\n')
+
+def insert_demand_note(text, stats):
+    if "demand-cities-note" in text:
+        return text
+    i = text.find('<div class="metal-table-wrap">')
+    if i == -1:
+        return text
+    stats["demand-cities-note"] = 1
+    return text[:i] + DEMAND_NOTE + text[i:]
+
+def highlight_demand_cities(text, stats):
+    n_total = 0
+    for city in DEMAND_CITIES:
+        new = f"<td><strong>{city}</strong></td>"
+        if new in text:
+            continue
+        old = f"<td>{city}</td>"
+        n = text.count(old)
+        if n:
+            text = text.replace(old, new)
+            n_total += n
+    if n_total:
+        stats["demand-cities-strong"] = stats.get("demand-cities-strong", 0) + n_total
+    return text
+
+
 def main(site_dir):
     report = []
     for path in sorted(glob.glob(os.path.join(site_dir, "**", "*.html"), recursive=True)):
@@ -255,6 +375,11 @@ def main(site_dir):
         if name == "index.html":
             is_home = (os.path.dirname(path) == site_dir.rstrip("/"))
             if is_home:
+                # 10) карточки "Примеры работ" для городов со спросом (втулки/вкладыши)
+                text = insert_examples_cards(text, stats)
+                # 11) города со спросом в блоке ПВЗ СДЭК
+                text = insert_demand_note(text, stats)
+                text = highlight_demand_cities(text, stats)
                 block = links_block(None,
                     extra_note='Нужна деталь? Звоните <a href="tel:+79051521638" style="color:#b06f10;font-weight:600;">+7-905-152-16-38</a> или пишите в сообщения группы «Металлообработка в России».')
                 text, inserted = insert_before_marker(text, "© 2026 Металлообработка", block)

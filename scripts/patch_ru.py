@@ -27,7 +27,8 @@
      выделяет жирным их строки в таблице, удаляет строки городов без спроса
      (таблица остаётся справочником городов с реальным спросом), добавляет
      телефон горячей линии СДЭК (запросы "телефон сдэк" ведут на наш сайт).
-     На /dostavka_i_regiony/ — блок с телефоном СДЭК + наш телефон.
+     На /dostavka_i_regiony/ — блок с телефоном СДЭК + наш телефон + трим
+     карточек ПВЗ городов без спроса.
   12. Дизайн блока перелинковки: без навязанного font-family (наследует Mulish),
      сетка ссылок вместо рваного ряда, светлый фон, маркеры; апгрейд старых блоков.
 Идемпотентен: повторный запуск не дублирует блоки.
@@ -308,7 +309,7 @@ def insert_examples_cards(text, stats):
 
 # ---------- 11) Города со спросом: таблица ПВЗ СДЭК на главной ----------
 DEMAND_CITIES = [
-    "Балашиха", "Одинцово", "Люберцы", "Электросталь", "Троицк, Московская область",
+    "Москва", "Балашиха", "Одинцово", "Люберцы", "Электросталь", "Троицк, Московская область",
     "Раменское", "Чехов", "Можайск", "Сергиев Посад", "Истра", "Егорьевск",
     "Домодедово", "Кашира", "Долгопрудный", "Видное", "Наро-Фоминск",
     "Орехово-Зуево", "Дзержинский", "Звенигород", "Апрелевка", "Воскресенск",
@@ -361,6 +362,7 @@ def trim_demand_table(text, stats):
     DEMAND_AREA_ALIAS = {
         "железнодорожный": "балашиха",
         "климовск": "подольск",
+        "павшинская пойма": "красногорск",
         "томилино": "люберцы",
         "малаховка": "люберцы",
         "обухово": "ногинск",
@@ -389,6 +391,69 @@ def trim_demand_table(text, stats):
         seg = seg.replace('<div class="metal-table-wrap">',
                           '<div class="metal-table-wrap"><!-- demand-table-trimmed -->', 1)
         return text[:s] + seg + text[e:]
+    return text
+
+def trim_office_cards(text, stats):
+    """Удалить из каталога ПВЗ на /dostavka_i_regiony/ карточки городов без спроса."""
+    if "office-cards-trimmed" in text:
+        return text
+    keep = {c.split(",")[0].strip().lower() for c in DEMAND_CITIES}
+    # сателлиты городов со спросом — не удаляем (спрос покрывает основной город)
+    DEMAND_AREA_ALIAS = {
+        "железнодорожный": "балашиха",
+        "климовск": "подольск",
+        "павшинская пойма": "красногорск",
+        "томилино": "люберцы",
+        "малаховка": "люберцы",
+        "обухово": "ногинск",
+        "тарасково": "наро-фоминск",
+        "ново-переделкино": "москва",
+        "северный (москва)": "москва",
+        "солнцево": "москва",
+        "румянцево": "москва",
+        "некрасовка": "москва",
+        "московский": "москва",
+        "сходня": "химки",
+        "химки новые": "химки",
+    }
+    keep.update(DEMAND_AREA_ALIAS)
+    removed, cuts = 0, []
+    for m in re.finditer(r'<div class="office-card">', text):
+        city_m = re.search(r'<div class="office-city">([^<]+)<', text[m.start():m.start()+220])
+        if city_m is None:
+            continue
+        city = city_m.group(1).strip().lower()
+        # "Красногорск, Павшинская пойма" — точка ПВЗ в городе со спросом
+        if city in keep or city.split(",")[0].strip() in keep:
+            continue
+        # конец карточки: сбалансированный </div>
+        depth, end = 0, -1
+        for d in re.finditer(r'<div\b|</div\s*>', text[m.start():]):
+            if d.group(0).startswith('<div'):
+                depth += 1
+            else:
+                depth -= 1
+                if depth == 0:
+                    end = m.start() + d.end()
+                    break
+        if end == -1:
+            continue
+        start = m.start()
+        # захватить предшествующий комментарий <!-- Название -->
+        p = text.rfind('<!--', 0, start)
+        if p != -1:
+            q = text.find('-->', p)
+            if q != -1 and q < start and text[q+3:start].strip() == '':
+                start = p
+        cuts.append((start, end))
+        removed += 1
+    if not removed:
+        return text
+    for s, e in reversed(cuts):
+        text = text[:s] + text[e:]
+    # маркер перед первой оставшейся карточкой
+    text = text.replace('<div class="office-card">', '<!-- office-cards-trimmed --><div class="office-card">', 1)
+    stats["office-cards-trimmed"] = removed
     return text
 
 def insert_cdek_phone(text, stats):
@@ -465,9 +530,10 @@ def main(site_dir):
         if is_duplicate_page(rel):
             text = add_noindex(text, stats)
 
-        # 1f) страница доставки: телефон СДЭК + наш телефон
+        # 1f) страница доставки: телефон СДЭК + наш телефон + трим карточек ПВЗ
         if rel == "dostavka_i_regiony/index.html":
             text = insert_cdek_phone(text, stats)
+            text = trim_office_cards(text, stats)
 
         # 2) страница Услуги не патчим (она наша), только главная и статьи
         name = os.path.basename(path)

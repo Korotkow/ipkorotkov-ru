@@ -38,6 +38,9 @@
   14. Города в старых кейсах «Примеры работ» заменяются на самые частотные
      по Вордстату (Костя 06.12: ставил наобум; Химки и Мытищи — 0 запросов).
      Карточка «втулки/валы/муфты» без города получает Одинцово (12 запросов).
+     Химки и Мытищи (0 запросов) удалены из таблицы ПВЗ и каталога ПВЗ со сателлитами;
+     трим работает и на уже помеченных таблице/каталоге (дотягивает города,
+     выпавшие из спроса при следующих замерах).
 Идемпотентен: повторный запуск не дублирует блоки.
 """
 import sys, os, re, glob, html
@@ -323,7 +326,8 @@ DEMAND_CITIES = [
     "Орехово-Зуево", "Дзержинский", "Звенигород", "Апрелевка", "Воскресенск",
     "Лобня", "Нахабино", "Жуковский", "Ногинск", "Дмитров", "Дубна",
     "Солнечногорск", "Щелково", "Щербинка", "Электроугли", "Коломна",
-    "Химки", "Мытищи", "Красногорск", "Подольск", "Королев", "Клин", "Зеленоград",
+    "Красногорск", "Подольск", "Королев", "Клин", "Зеленоград",
+    # Химки и Мытищи убраны 06.12: 0 запросов по Вордстату (30 дней) — лишние в таблице
 ]
 DEMAND_NOTE_V1 = ('<!-- demand-cities-note -->\n'
                '  <p>Города со стабильным спросом на токарные работы — Балашиха, Одинцово,\n'
@@ -354,9 +358,9 @@ def insert_demand_note(text, stats):
     return text[:i] + DEMAND_NOTE + text[i:]
 
 def trim_demand_table(text, stats):
-    """Удалить из таблицы ПВЗ строки городов без спроса (спрос по Вордстату, 30 дней)."""
-    if "demand-table-trimmed" in text:
-        return text
+    """Удалить из таблицы ПВЗ строки городов без спроса (спрос по Вордстату, 30 дней).
+    Работает и на уже тримнутой таблице (маркер): дотягивает города, выпавшие
+    из списка спроса при следующих замерах (06.12: Химки, Мытищи, Сходня, Химки Новые)."""
     s = text.find('<div class="metal-table-wrap">')
     if s == -1:
         return text
@@ -381,8 +385,7 @@ def trim_demand_table(text, stats):
         "румянцево": "москва",
         "некрасовка": "москва",
         "московский": "москва",
-        "сходня": "химки",
-        "химки новые": "химки",
+        # Сходня и Химки Новые — сателлиты Химок; Химки без спроса, удаляем вместе с ними
     }
     removed = 0
     for row in re.findall(r'<tr>.*?</tr>', seg, re.S):
@@ -395,16 +398,16 @@ def trim_demand_table(text, stats):
             seg = seg.replace(row, "", 1)
             removed += 1
     if removed:
-        stats["demand-table-trimmed"] = removed
-        seg = seg.replace('<div class="metal-table-wrap">',
-                          '<div class="metal-table-wrap"><!-- demand-table-trimmed -->', 1)
+        stats["demand-table-trimmed"] = stats.get("demand-table-trimmed", 0) + removed
+        if "demand-table-trimmed" not in text:
+            seg = seg.replace('<div class="metal-table-wrap">',
+                              '<div class="metal-table-wrap"><!-- demand-table-trimmed -->', 1)
         return text[:s] + seg + text[e:]
     return text
 
 def trim_office_cards(text, stats):
-    """Удалить из каталога ПВЗ на /dostavka_i_regiony/ карточки городов без спроса."""
-    if "office-cards-trimmed" in text:
-        return text
+    """Удалить из каталога ПВЗ на /dostavka_i_regiony/ карточки городов без спроса.
+    Работает и на уже тримнутом каталоге: дотягивает города, выпавшие из спроса."""
     keep = {c.split(",")[0].strip().lower() for c in DEMAND_CITIES}
     # сателлиты городов со спросом — не удаляем (спрос покрывает основной город)
     DEMAND_AREA_ALIAS = {
@@ -421,8 +424,7 @@ def trim_office_cards(text, stats):
         "румянцево": "москва",
         "некрасовка": "москва",
         "московский": "москва",
-        "сходня": "химки",
-        "химки новые": "химки",
+        # Сходня и Химки Новые — сателлиты Химок; Химки без спроса, удаляем вместе с ними
     }
     keep.update(DEMAND_AREA_ALIAS)
     removed, cuts = 0, []
@@ -459,9 +461,10 @@ def trim_office_cards(text, stats):
         return text
     for s, e in reversed(cuts):
         text = text[:s] + text[e:]
-    # маркер перед первой оставшейся карточкой
-    text = text.replace('<div class="office-card">', '<!-- office-cards-trimmed --><div class="office-card">', 1)
-    stats["office-cards-trimmed"] = removed
+    # маркер перед первой оставшейся карточкой (если ещё не стоит)
+    if "office-cards-trimmed" not in text:
+        text = text.replace('<div class="office-card">', '<!-- office-cards-trimmed --><div class="office-card">', 1)
+    stats["office-cards-trimmed"] = stats.get("office-cards-trimmed", 0) + removed
     return text
 
 def insert_cdek_phone(text, stats, is_kontakty=False):

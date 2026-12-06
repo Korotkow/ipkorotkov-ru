@@ -29,6 +29,10 @@
      телефон горячей линии СДЭК (запросы "телефон сдэк" ведут на наш сайт).
      На /dostavka_i_regiony/ — блок с телефоном СДЭК + наш телефон + трим
      карточек ПВЗ городов без спроса.
+   13. Статья «Чертежи на заказ: какие исходные данные нужны» перенесена
+     с ipkorotkov.online: генерируется из scripts/chertezhi_page.html,
+     добавляется в sitemap, вносится в блок перелинковки на живых страницах
+     (апгрейд существующих блоков). Контакты — прежние металлообработки.
   12. Дизайн блока перелинковки: без навязанного font-family (наследует Mulish),
      сетка ссылок вместо рваного ряда, светлый фон, маркеры; апгрейд старых блоков.
 Идемпотентен: повторный запуск не дублирует блоки.
@@ -67,6 +71,7 @@ ST = {
     "материалы-для-токарных-работ": "Материалы для токарных работ",
     "сроки-и-точность-токарной-обработки": "Сроки и точность токарной обработки",
     "dostavka_i_regiony": "Доставка и регионы",
+    "chertezhi-na-zakaz-kakie-dannye-nuzhny": "Чертежи на заказ: какие данные нужны",
 }
 MARKER = '<!-- links-block -->'
 
@@ -456,19 +461,34 @@ def trim_office_cards(text, stats):
     stats["office-cards-trimmed"] = removed
     return text
 
-def insert_cdek_phone(text, stats):
-    """На странице доставки: телефон СДЭК (ловим запросы "телефон сдэк") + наш телефон."""
+def insert_cdek_phone(text, stats, is_kontakty=False):
+    """Телефон СДЭК (ловим запросы "телефон сдэк") + наш телефон.
+    На доставке — над таблицей ПВЗ, на контактах — после H1 (блок с отступами)."""
     if "cdek-phone-note" in text:
+        # апгрейд уже вставленного блока: добавить отступы (06.12: на ПК липнет к карточке СДЭК)
+        old_p = "<p><strong>Телефон горячей линии СДЭК:"
+        if old_p in text:
+            n = text.count(old_p)
+            text = text.replace(old_p, '<p style="margin:16px 0 10px;"><strong>Телефон горячей линии СДЭК:')
+            stats["cdek-phone-note-margin"] = stats.get("cdek-phone-note-margin", 0) + n
         return text
     i = text.find("</h1>")
     if i == -1:
         return text
     j = i + len("</h1>")
-    block = ('\n<!-- cdek-phone-note -->\n'
-             '<p><strong>Телефон горячей линии СДЭК: <a href="tel:88002500405">8 800 250-04-05</a></strong> —'
-             ' бесплатно по России, контакт-центр: +7 (495) 009-04-05. Пункты выдачи СДЭК,'
-             ' куда мы отвозим заказы, перечислены в таблице ниже. Заказать токарные работы'
-             ' с доставкой: <a href="tel:+79051521638">+7-905-152-16-38</a> (ИП Коротков С.В.).</p>\n')
+    if is_kontakty:
+        body = ('<p style="margin:16px 0 10px;"><strong>Телефон горячей линии СДЭК: '
+                '<a href="tel:88002500405">8 800 250-04-05</a></strong> — бесплатно по России, '
+                'контакт-центр: +7 (495) 009-04-05. Готовые детали отправляем СДЭК по Москве, '
+                'Московской области и России. Заказать токарные работы: '
+                '<a href="tel:+79051521638">+7-905-152-16-38</a> (ИП Коротков С.В.)</p>')
+    else:
+        body = ('<p style="margin:16px 0 10px;"><strong>Телефон горячей линии СДЭК: '
+                '<a href="tel:88002500405">8 800 250-04-05</a></strong> — бесплатно по России, '
+                'контакт-центр: +7 (495) 009-04-05. Пункты выдачи СДЭК, куда мы отвозим заказы, '
+                'перечислены в таблице ниже. Заказать токарные работы с доставкой: '
+                '<a href="tel:+79051521638">+7-905-152-16-38</a> (ИП Коротков С.В.)</p>')
+    block = '\n<!-- cdek-phone-note -->\n' + body + '\n'
     stats["cdek-phone-note"] = 1
     return text[:j] + block + text[j:]
 
@@ -488,12 +508,149 @@ def highlight_demand_cities(text, stats):
     return text
 
 
+
+# ---------- Статья «Чертежи на заказ» (перенесена с ipkorotkov.online, 06.12) ----------
+
+CHERTEZH_SLUG = "chertezhi-na-zakaz-kakie-dannye-nuzhny"
+CHERTEZH_URL = BASE + "/" + CHERTEZH_SLUG + "/"
+CHERTEZH_TITLE = "Чертежи на заказ: какие исходные данные нужны | Металлообработка"
+CHERTEZH_HEADLINE = "Чертежи на заказ: какие исходные данные нужны для разработки"
+CHERTEZH_DESC = ("Что подготовить перед заказом чертежа детали: эскизы, размеры, фотографии, "
+                 "требования к оформлению, форматы файлов и способы согласования недостающих данных.")
+CHERTEZH_PUB = "2026-12-06T19:30:00+00:00"
+# из какой зеркалированной статьи брать каркас страницы (первый существующий)
+CHERTEZH_TPL_SLUGS = [
+    "tokarnye-raboty-na-zakaz",
+    "izgotovlenie-detali-po-chertezham",
+    "tokarno-frezernye-raboty",
+    "kak-podgotovit-chertezh-dlya-tokarya",
+]
+
+MONTHS_RE = (r"[0-9]{1,2} (?:января|февраля|марта|апреля|мая|июня|июля|августа|сентября|"
+             r"октября|ноября|декабря) [0-9]{4}")
+TIME_RE = r"[0-9]{1,2}:[0-9]{2} (?:пп|дп)"
+
+def build_chertezhi_page(site_dir, report):
+    content_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chertezhi_content.html")
+    if not os.path.exists(content_src):
+        print(f"WARNING: {content_src} not found — article page not created")
+        return
+    with open(content_src, encoding="utf-8") as f:
+        content_html = f.read()
+
+    tpl_path = None
+    for slug in CHERTEZH_TPL_SLUGS:
+        cand = os.path.join(site_dir, slug, "index.html")
+        if os.path.exists(cand):
+            tpl_path = cand
+            break
+    if tpl_path is None:
+        print("WARNING: no template article found in site/ — article page not created")
+        return
+    with open(tpl_path, encoding="utf-8") as f:
+        n = f.read()
+
+    head_end = n.find("</head>")
+    if head_end == -1:
+        print("WARNING: </head> not found — article page not created")
+        return
+    head = n[:head_end]
+    body = n[head_end:]
+
+    head = head.replace("Токарные работы на заказ — сроки от 1 дня | Москва и МО", CHERTEZH_TITLE)
+    head = head.replace("Токарные работы на заказ: валы, втулки, фланцы, резьба. От 1 детали до 500 штук, "
+                        "сроки от 1 рабочего дня, доставка СДЭК по Москве и области.", CHERTEZH_DESC)
+    head = re.sub(r'<link rel="canonical" href="[^"]*" />',
+                  '<link rel="canonical" href="' + CHERTEZH_URL + '" />', head, count=1)
+    head = re.sub(r'article:(published|modified)_time" content="[^"]*"',
+                  'article:\\1_time" content="' + CHERTEZH_PUB + '"', head)
+    head = re.sub(r'"datePublished":"[^"]*"|"dateModified":"[^"]*"',
+                  '"datePublished":"' + CHERTEZH_PUB + '"', head)
+    # URL-ы зеркалированной статьи -> адрес новой статьи (JSON-LD экранированный + og:url)
+    new_url_esc = CHERTEZH_URL.replace("/", "\\/")
+    head = re.sub(r"https:\\/\\/ipkorotkov\.ru\\/[a-zа-яё-]+\\/", new_url_esc, head)
+    head = re.sub(r'<meta property="og:url" content="[^"]*"',
+                  '<meta property="og:url" content="' + CHERTEZH_URL + '"', head)
+    head = re.sub(r'"headline":"[^"]*"', '"headline":"' + CHERTEZH_HEADLINE + '"', head)
+    wc = len(re.sub(r"<[^>]+>", "", content_html).split())
+    head = re.sub(r'"wordCount":[0-9]+', '"wordCount":' + str(wc), head)
+    head = head.replace('"keywords":["металлообработка","токарные работы"]',
+                        '"keywords":["металлообработка","чертежи на заказ"]')
+    head = re.sub(r'\{"@type":"ListItem","position":3,"name":"[^"]*"\}',
+                  '{"@type":"ListItem","position":3,"name":"' + CHERTEZH_HEADLINE + '"}', head)
+    # feed-строки статьи-шаблона и oEmbed не нужны: feed статьи на зеркале не существует
+    head = re.sub(r'<link rel="alternate" type="application/rss\+xml" title="[^"]*&raquo; Лента(?: записей| комментариев)?(?: к [^"]*)?" [^>]*>\n?', "", head)
+    head = re.sub(r'<link rel="alternate" title="oEmbed \((?:JSON|XML)\)"[^>]*>\n?', "", head)
+    n = head + body
+
+    n = re.sub(r'postid-[0-9]+', "postid-499", n)
+    n = re.sub(MONTHS_RE, "6 декабря 2026", n, count=1)
+    n = re.sub(TIME_RE, "7:30 пп", n, count=1)
+
+    # контент: заменить innerHTML entry-content (до первого закрывающего </div)
+    m = re.search(r'<div class="entry-content wp-block-post-content[^>]*>', n)
+    if not m:
+        print("WARNING: entry-content not found in template — article page not created")
+        return
+    start = m.end()
+    k = n.find("</div", start)
+    if k == -1:
+        print("WARNING: entry-content close not found — article page not created")
+        return
+    n = n[:start] + "\n" + content_html + "\n" + n[k:]
+
+    tgt = os.path.join(site_dir, CHERTEZH_SLUG, "index.html")
+    os.makedirs(os.path.dirname(tgt), exist_ok=True)
+    if MARKER not in n:
+        n, _ins = insert_after_last_p(n, links_block(CHERTEZH_SLUG))
+    else:
+        # блок мог прийти из шаблона-статьи — убрать из него ссылку на саму статью
+        n = re.sub(r'<li><a href="' + re.escape(CHERTEZH_URL) + r'"[^<]*</a></li>', "", n)
+    with open(tgt, "w", encoding="utf-8") as f:
+        f.write(n)
+    report.append(f"{tgt}: created/updated article page (moved from ipkorotkov.online)")
+
+
+def update_links_block(text, stats, exclude, is_home=False):
+    """Апгрейд уже вставленного блока перелинковки: добавляет новые статьи
+    (Костя 06.12: статья «Чертежи на заказ» перенесена с ipkorotkov.online)."""
+    if MARKER not in text:
+        return text
+    if 'href="' + BASE + '/chertezhi-na-zakaz-kakie-dannye-nuzhny/"' in text:
+        return text
+    i = text.find(MARKER)
+    j = text.find('<div class="ru-x">', i)
+    if j == -1:
+        return text
+    depth = 0
+    end = -1
+    for m in re.finditer(r'<div\b|</div', text[j:]):
+        if m.group(0).startswith("<div"):
+            depth += 1
+        else:
+            depth -= 1
+            if depth == 0:
+                end = j + m.end()
+                break
+    if end == -1:
+        return text
+    # заменяем весь блок целиком: от маркера до конца div (иначе остаётся старый <style>)
+    if is_home:
+        block = links_block(None,
+            extra_note='Нужна деталь? Звоните <a href="tel:+79051521638" style="color:#b06f10;font-weight:600;">+7-905-152-16-38</a> или пишите в сообщения группы «Металлообработка в России».')
+    else:
+        block = links_block(exclude,
+            extra_note='Обсудить заказ: <a href="tel:+79051521638" style="color:#b06f10;font-weight:600;">+7-905-152-16-38</a> (Telegram), <a href="https://ok.ru/group/70000062062598" style="color:#b06f10;font-weight:600;">сообщения группы в ОК</a> или <a href="https://ipkorotkov.ru/kontakty/" style="color:#b06f10;font-weight:600;">форма на сайте</a>.')
+    stats["links-block-updated"] = stats.get("links-block-updated", 0) + 1
+    return text[:i] + block + text[end:]
+
+
 def main(site_dir):
     report = []
     for path in sorted(glob.glob(os.path.join(site_dir, "**", "*.html"), recursive=True)):
         # нашу страницу Услуг не патчим — она генерируется целиком ниже
         rel = os.path.relpath(path, site_dir).replace(os.sep, "/")
-        if rel == "uslugi/index.html" or rel == "thanks.html":
+        if rel == "uslugi/index.html" or rel == "thanks.html" or rel == "chertezhi-na-zakaz-kakie-dannye-nuzhny/index.html":
             continue
         with open(path, encoding="utf-8") as f:
             text = f.read()
@@ -530,10 +687,13 @@ def main(site_dir):
         if is_duplicate_page(rel):
             text = add_noindex(text, stats)
 
-        # 1f) страница доставки: телефон СДЭК + наш телефон + трим карточек ПВЗ
+        # 1f) страница доставки: телефон СДЭК + наш телефон + трим карточек ПВЗ;
+        # на контактах — тот же блок (без "в таблице ниже") — Костя 06.12: в контактах нет
         if rel == "dostavka_i_regiony/index.html":
             text = insert_cdek_phone(text, stats)
             text = trim_office_cards(text, stats)
+        elif rel == "kontakty/index.html":
+            text = insert_cdek_phone(text, stats, is_kontakty=True)
 
         # 2) страница Услуги не патчим (она наша), только главная и статьи
         name = os.path.basename(path)
@@ -542,6 +702,8 @@ def main(site_dir):
             if is_home:
                 # 10) карточки "Примеры работ" для городов со спросом (втулки/вкладыши)
                 text = insert_examples_cards(text, stats)
+                # 13) апгрейд блока перелинковки: новая статья «Чертежи на заказ»
+                text = update_links_block(text, stats, None, is_home=True)
                 # 11) города со спросом в блоке ПВЗ СДЭК + телефон СДЭК + трим таблицы
                 text = insert_demand_note(text, stats)
                 text = highlight_demand_cities(text, stats)
@@ -558,6 +720,8 @@ def main(site_dir):
                     if f"/{s}/" in path or s in path:
                         slug = s
                         break
+                # 13) апгрейд блока перелинковки: новая статья «Чертежи на заказ»
+                text = update_links_block(text, stats, slug)
                 block = links_block(slug,
                     extra_note='Обсудить заказ: <a href="tel:+79051521638" style="color:#b06f10;font-weight:600;">+7-905-152-16-38</a> (Telegram), <a href="https://ok.ru/group/70000062062598" style="color:#b06f10;font-weight:600;">сообщения группы в ОК</a> или <a href="https://ipkorotkov.ru/kontakty/" style="color:#b06f10;font-weight:600;">форма на сайте</a>.')
                 text, inserted = insert_after_last_p(text, block)
@@ -581,6 +745,11 @@ def main(site_dir):
                 f.write(page)
             report.append(f"{target}: created services page")
 
+    # 3b) статья «Чертежи на заказ» (перенесена с ipkorotkov.online) — собирается
+    # из уже зеркалированной статьи-шаблона: тот же head/Yoast, шапка и футер,
+    # но свои title/description/JSON-LD и контент из scripts/chertezhi_content.html
+    build_chertezhi_page(site_dir, report)
+
     # 4) страница благодарности (цель _next у формы на главной)
     thanks_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "thanks_page.html")
     thanks_target = os.path.join(site_dir, "thanks.html")
@@ -599,11 +768,15 @@ def main(site_dir):
     if os.path.exists(sm_path):
         with open(sm_path, encoding="utf-8") as f:
             sm = f.read()
-        if "/uslugi/" not in sm:
-            sm = sm.replace("</urlset>", '<url><loc>' + BASE + '/uslugi/</loc></url>\n</urlset>')
+        sm_changed = False
+        for extra in ("/uslugi/", "/chertezhi-na-zakaz-kakie-dannye-nuzhny/"):
+            if extra not in sm:
+                sm = sm.replace("</urlset>", '<url><loc>' + BASE + extra + '</loc></url>\n</urlset>')
+                report.append(f"sitemap.xml: added {extra}")
+                sm_changed = True
+        if sm_changed:
             with open(sm_path, "w", encoding="utf-8") as f:
                 f.write(sm)
-            report.append("sitemap.xml: added /uslugi/")
 
     print("\n".join(report) if report else "no changes")
     # проверка: битых ссылок не осталось

@@ -14,8 +14,10 @@
   6. Переводит английские строки интерфейса на русский (Previous/Next, CATEGORIES,
      Tags, Search, No responses yet, email в форме комментариев, имя автора admin).
   7. Рубрика: отображаемое имя "Без рубрики" -> "Статьи" (WP недоступен напрямую).
-  8. Дата публикации в мете поста ведёт на архив даты (тонкая страница-дубль) —
-     заменяем ссылку на канонический адрес самого поста.
+  8. Дата публикации в мете поста: wget свёл ссылку на архив даты в самоссылку
+     index.html (создаёт дубль URL /slug/index.html) — меняем её на страницу
+     рубрики "Статьи" (/category/uncategorized/), а ссылку времени — на канонический
+     адрес самого поста.
   9. noindex для страниц-дублей: архивы дат /2026/MM/DD/ и wget-снимки ?p=ID,
      ?page_id=NN, ?kubio-preview=...
 Идемпотентен: повторный запуск не дублирует блоки.
@@ -179,16 +181,21 @@ def rename_category(text, stats):
     return text
 
 
-# ---------- 8) Дата в мете поста -> ссылка на сам пост ----------
-# В мете поста дата обёрнута в <span class="metadata-item"><a href="../2026/MM/DD/...">.
-# Архив даты — тонкая страница-дубль; в мете заменяем на канонический адрес поста.
-# Только первое вхождение (мета в начале страницы), другие даты на странице не трогаем.
-META_DATE_RE = re.compile(r'(<span class="metadata-item">[\s\S]{0,200}?<a href=")\.\./2026/\d+/\d+/index\.html(")')
+# ---------- 8) Дата в мете поста ----------
+# В мете: <span class="metadata-item"><a href=...>дата</a></span> (архив даты / wget-самоссылка
+# index.html) и ещё один <span> со временем (ссылка на сам пост). Цели:
+#   - дата -> страница рубрики "Статьи" (/category/uncategorized/) — внутренняя перелинковка;
+#   - время -> канонический адрес самого поста (BASE/slug/), без дублирующего /slug/index.html.
+META_DATE_RE = re.compile(r'(<span class="metadata-item">[\s\S]{0,200}?<a href=")(?:\.\./)*(?:2026/\d+/\d+/)?index\.html(")')
+META_TIME_RE = re.compile(r'(<span class="metadata-item">[\s\S]{0,200}?<a href=")index\.html(")')
 
 def fix_meta_date_link(text, slug, stats):
-    text, n = META_DATE_RE.subn(rf'\g<1>{BASE}/{slug}/\g<2>', text, count=1)
+    text, n = META_DATE_RE.subn(rf'\g<1>{BASE}/category/uncategorized/\g<2>', text, count=1)
     if n:
         stats[f"meta-date->{slug}"] = stats.get(f"meta-date->{slug}", 0) + n
+    text, n2 = META_TIME_RE.subn(rf'\g<1>{BASE}/{slug}/\g<2>', text, count=1)
+    if n2:
+        stats[f"meta-time->{slug}"] = stats.get(f"meta-time->{slug}", 0) + n2
     return text
 
 
@@ -234,7 +241,7 @@ def main(site_dir):
         # 1c) рубрика: переименовать "Без рубрики" -> "Статьи"
         text = rename_category(text, stats)
 
-        # 1d) дата в мете поста -> ссылка на сам пост
+        # 1d) мета поста: дата -> рубрика "Статьи", время -> канонический адрес поста
         slug_dir = rel.split("/")[0]
         if rel.endswith("index.html") and slug_dir in ST:
             text = fix_meta_date_link(text, slug_dir, stats)

@@ -28,6 +28,8 @@
      (таблица остаётся справочником городов с реальным спросом), добавляет
      телефон горячей линии СДЭК (запросы "телефон сдэк" ведут на наш сайт).
      На /dostavka_i_regiony/ — блок с телефоном СДЭК + наш телефон.
+  12. Шрифт блока перелинковки: без навязанного font-family — наследует шрифт
+     сайта (Mulish), апгрейд уже вставленных блоков на живом сайте.
 Идемпотентен: повторный запуск не дублирует блоки.
 """
 import sys, os, re, glob, html
@@ -70,7 +72,7 @@ MARKER = '<!-- links-block -->'
 STYLE = (
     '<style>'
     '.ru-x { max-width:1080px;margin:26px auto;padding:22px;background:#fff;border:1px solid #e3e7ec;'
-    'border-radius:12px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; }'
+    'border-radius:12px; }'
     '.ru-x h2 { font-size:19px;color:#1c2330;margin-bottom:10px; }'
     '.ru-x ul { list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 26px; }'
     '.ru-x li { font-size:14.5px; }'
@@ -436,6 +438,12 @@ def main(site_dir):
 
         # 1b) перевод английских строк интерфейса (везде)
         text = translate_ui(text, stats)
+
+        # 1b2) шрифт блока перелинковки: убрать навязанный font-family,
+        # чтобы блок наследовал шрифт сайта (Mulish), как просил Костя 06.12
+        if MARKER in text and "font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;" in text:
+            text = text.replace("font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;", "", 1)
+            stats["links-block-font-fix"] = 1
 
         # 1c) рубрика: переименовать "Без рубрики" -> "Статьи"
         text = rename_category(text, stats)

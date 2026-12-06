@@ -601,10 +601,29 @@ def build_chertezhi_page(site_dir, report):
 
     tgt = os.path.join(site_dir, CHERTEZH_SLUG, "index.html")
     os.makedirs(os.path.dirname(tgt), exist_ok=True)
+    note_kont = ('Обсудить заказ: <a href="tel:+79051521638" style="color:#b06f10;font-weight:600;">+7-905-152-16-38</a> (Telegram), '
+                 '<a href="https://ok.ru/group/70000062062598" style="color:#b06f10;font-weight:600;">сообщения группы в ОК</a> или '
+                 '<a href="https://ipkorotkov.ru/kontakty/" style="color:#b06f10;font-weight:600;">форма на сайте</a>.')
     if MARKER not in n:
-        n, _ins = insert_after_last_p(n, links_block(CHERTEZH_SLUG))
+        n, _ins = insert_after_last_p(n, links_block(CHERTEZH_SLUG, extra_note=note_kont))
     else:
-        # блок мог прийти из шаблона-статьи — убрать из него ссылку на саму статью
+        # блок пришёл из шаблона-статьи (у него exclude = slug шаблона, ссылок не хватает) —
+        # пересоздаём целиком с правильным списком: все статьи, кроме самой статьи. Костя 06.12.
+        i_m = n.find(MARKER)
+        j_m = n.find('<div class="ru-x">', i_m)
+        if i_m != -1 and j_m != -1:
+            depth, end_m = 0, -1
+            for m in re.finditer(r'<div\b|</div', n[j_m:]):
+                if m.group(0).startswith("<div"):
+                    depth += 1
+                else:
+                    depth -= 1
+                    if depth == 0:
+                        end_m = j_m + m.end()
+                        break
+            if end_m != -1:
+                n = n[:i_m] + links_block(CHERTEZH_SLUG, extra_note=note_kont) + n[end_m:]
+        # на всякий случай убрать ссылку на саму статью, если она осталась
         n = re.sub(r'<li><a href="' + re.escape(CHERTEZH_URL) + r'"[^<]*</a></li>', "", n)
     with open(tgt, "w", encoding="utf-8") as f:
         f.write(n)

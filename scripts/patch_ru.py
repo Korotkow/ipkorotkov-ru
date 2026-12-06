@@ -28,8 +28,8 @@
      (таблица остаётся справочником городов с реальным спросом), добавляет
      телефон горячей линии СДЭК (запросы "телефон сдэк" ведут на наш сайт).
      На /dostavka_i_regiony/ — блок с телефоном СДЭК + наш телефон.
-  12. Шрифт блока перелинковки: без навязанного font-family — наследует шрифт
-     сайта (Mulish), апгрейд уже вставленных блоков на живом сайте.
+  12. Дизайн блока перелинковки: без навязанного font-family (наследует Mulish),
+     сетка ссылок вместо рваного ряда, светлый фон, маркеры; апгрейд старых блоков.
 Идемпотентен: повторный запуск не дублирует блоки.
 """
 import sys, os, re, glob, html
@@ -71,13 +71,16 @@ MARKER = '<!-- links-block -->'
 
 STYLE = (
     '<style>'
-    '.ru-x { max-width:1080px;margin:26px auto;padding:22px;background:#fff;border:1px solid #e3e7ec;'
-    'border-radius:12px; }'
-    '.ru-x h2 { font-size:19px;color:#1c2330;margin-bottom:10px; }'
-    '.ru-x ul { list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 26px; }'
-    '.ru-x li { font-size:14.5px; }'
-    '.ru-x a { color:#1f4e79;text-decoration:none;font-weight:500; }'
+    '.ru-x { max-width:1080px;margin:26px auto;padding:20px 26px;background:#f8fafc;'
+    'border:1px solid #e3e7ec;border-radius:12px; }'
+    '.ru-x h2 { font-size:17px;font-weight:600;color:#1c2330;margin:0 0 12px; }'
+    '.ru-x ul { list-style:none;padding:0;margin:0;'
+    'display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:5px 28px; }'
+    '.ru-x li { font-size:14.5px;line-height:1.55; }'
+    '.ru-x li:before { content:"\\2014\\00a0";color:#b06f10; }'
+    '.ru-x a { color:#1f4e79;text-decoration:none; }'
     '.ru-x a:hover { text-decoration:underline; }'
+    '.ru-x-note { font-size:13.5px;color:#6a7380;margin:10px 0 0; }'
     '</style>'
 )
 
@@ -88,7 +91,7 @@ def links_block(exclude, extra_note=None):
             continue
         items.append(f'<li><a href="{BASE}/{slug}/">{html.escape(title)}</a></li>')
     uslugi = f'<li><a href="{BASE}/uslugi/"><strong>Все услуги</strong></a></li>'
-    note = f'<p style="font-size:13.5px;color:#6a7380;margin:8px 0 0;">{extra_note}</p>' if extra_note else ""
+    note = f'<p class="ru-x-note">{extra_note}</p>' if extra_note else ""
     return (MARKER + STYLE + '<div class="ru-x"><h2>Полезные материалы и услуги</h2>'
             '<ul>' + uslugi + "".join(items) + '</ul>' + note + '</div>')
 
@@ -439,11 +442,16 @@ def main(site_dir):
         # 1b) перевод английских строк интерфейса (везде)
         text = translate_ui(text, stats)
 
-        # 1b2) шрифт блока перелинковки: убрать навязанный font-family,
-        # чтобы блок наследовал шрифт сайта (Mulish), как просил Костя 06.12
-        if MARKER in text and "font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;" in text:
-            text = text.replace("font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;", "", 1)
-            stats["links-block-font-fix"] = 1
+        # 1b2) дизайн блока перелинковки: апгрейд старой версии (шрифт сайта,
+        # сетка ссылок, светлый фон) — Костя 06.12: старый вид на ПК не годится
+        if MARKER in text and ".ru-x { max-width:1080px;margin:26px auto;padding:22px;" in text:
+            i = text.find("<style>.ru-x {")
+            j = text.find("</style>", i)
+            if i != -1 and j != -1:
+                text = text[:i] + STYLE + text[j + len("</style>") :]
+                text = text.replace('<p style="font-size:13.5px;color:#6a7380;margin:8px 0 0;">',
+                                    '<p class="ru-x-note">')
+                stats["links-block-redesign"] = 1
 
         # 1c) рубрика: переименовать "Без рубрики" -> "Статьи"
         text = rename_category(text, stats)

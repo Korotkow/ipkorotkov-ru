@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">Схема фланца: вид сверху и сбоку</title>
+<desc id="desc">Условный фланец с центральным отверстием, крепёжными отверстиями по окружности и обозначением толщины.</desc>
+<rect width="1200" height="650" rx="24" fill="#f5f8fb"/>
+<g font-family="Arial,sans-serif" fill="#18324b">
+<text x="60" y="65" font-size="30" font-weight="700">Фланец: основные элементы чертежа</text>
+<text x="60" y="108" font-size="18" fill="#526a80">Схема условная — не является типоразмером или нормативным чертежом</text>
+<text x="320" y="160" font-size="22" text-anchor="middle" font-weight="700">Вид сверху</text>
+<circle cx="320" cy="370" r="180" fill="#dce8f1" stroke="#315c7d" stroke-width="5"/>
+<circle cx="320" cy="370" r="78" fill="#f5f8fb" stroke="#315c7d" stroke-width="5"/>
+<circle cx="320" cy="190" r="17" fill="#f5f8fb" stroke="#315c7d" stroke-width="4"/>
+<circle cx="500" cy="370" r="17" fill="#f5f8fb" stroke="#315c7d" stroke-width="4"/>
+<circle cx="320" cy="550" r="17" fill="#f5f8fb" stroke="#315c7d" stroke-width="4"/>
+<circle cx="140" cy="370" r="17" fill="#f5f8fb" stroke="#315c7d" stroke-width="4"/>
+<circle cx="447" cy="243" r="17" fill="#f5f8fb" stroke="#315c7d" stroke-width="4"/>
+<circle cx="193" cy="497" r="17" fill="#f5f8fb" stroke="#315c7d" stroke-width="4"/>
+<circle cx="447" cy="497" r="17" fill="#f5f8fb" stroke="#315c7d" stroke-width="4"/>
+<circle cx="193" cy="243" r="17" fill="#f5f8fb" stroke="#315c7d" stroke-width="4"/>
+<circle cx="320" cy="370" r="130" fill="none" stroke="#d18a32" stroke-width="2.5" stroke-dasharray="9 8"/>
+<path d="M320 190 L545 190 L545 220" fill="none" stroke="#d18a32" stroke-width="2.5"/>
+<text x="555" y="222" font-size="18" fill="#9a5c14">Крепёжные отверстия</text>
+<path d="M375 330 L555 285" fill="none" stroke="#315c7d" stroke-width="2.5"/>
+<text x="565" y="290" font-size="18">Центральное отверстие</text>
+<path d="M320 240 L320 500" stroke="#d18a32" stroke-width="2" stroke-dasharray="5 6"/>
+<text x="340" y="530" font-size="17" fill="#9a5c14">Окружность расположения</text>
+<text x="340" y="552" font-size="17" fill="#9a5c14">отверстий (если задана)</text>
+<text x="850" y="160" font-size="22" text-anchor="middle" font-weight="700">Вид сбоку</text>
+<path d="M680 310 H1020 V440 H680 Z" fill="#dce8f1" stroke="#315c7d" stroke-width="5"/>
+<path d="M820 310 V440 M880 310 V440" stroke="#315c7d" stroke-width="4"/>
+<path d="M820 310 V270 H880 V310" fill="#dce8f1" stroke="#315c7d" stroke-width="4"/>
+<path d="M680 470 H1020 M680 460 V480 M1020 460 V480" stroke="#d18a32" stroke-width="3"/>
+<text x="850" y="510" font-size="20" text-anchor="middle" fill="#9a5c14">Толщина — по чертежу</text>
+<path d="M1045 310 V440 M1035 310 H1055 M1035 440 H1055" stroke="#d18a32" stroke-width="3"/>
+<text x="1070" y="380" font-size="18" fill="#9a5c14">T</text>
+<text x="680" y="565" font-size="18">Бурт, расточка и уплотнительная</text>
+<text x="680" y="590" font-size="18">поверхность — если предусмотрены</text>
+</g></svg>

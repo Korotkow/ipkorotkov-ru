@@ -132,7 +132,7 @@ for alias_slug, target_slug in legacy_aliases.items():
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Страница перенесена</title><link rel="canonical" href="{target_url}">
 <meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url={target_url}">
-<script>location.replace("{target_url}");</script></head><body><p>Статья перенесена: <a href="{target_url}">открыть актуальную версию</a>.</p></body></html>\'''
+<script>location.replace("{target_url}");</script></head><body><p>Статья перенесена: <a href="{target_url}">открыть актуальную версию</a>.</p></body></html>'''
     (alias_dir / "index.html").write_text(redirect, encoding="utf-8")
 
 # Remove redirected aliases from the XML sitemap so search engines discover only canonical article URLs.

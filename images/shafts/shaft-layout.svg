@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="t d">
+<title id="t">Схема ступенчатого вала</title><desc id="d">Техническая иллюстрация ступенчатого вала с подшипниковыми шейками, уступами, шпоночным пазом и фасками.</desc>
+<rect width="1200" height="520" fill="#f7f8fa" rx="18"/>
+<text x="60" y="58" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#182230">Ступенчатый вал: функциональные зоны</text>
+<g stroke="#243447" stroke-width="3" fill="#c8d3df">
+<path d="M110 225 H220 V190 H390 V205 H520 V165 H790 V205 H930 V190 H1080 V225 H110 Z"/>
+<path d="M110 225 H1080 V295 H110 Z" fill="#dce4ec"/>
+<path d="M220 190 V295 M390 190 V295 M520 165 V295 M790 165 V295 M930 190 V295" fill="none"/>
+</g>
+<rect x="580" y="150" width="130" height="18" rx="4" fill="#647b91"/>
+<path d="M580 150 L596 135 H694 L710 150" fill="none" stroke="#243447" stroke-width="3"/>
+<g stroke="#526477" stroke-width="2" fill="none">
+<path d="M110 330 V365 H220 V330 M220 365 H390 V330 M390 365 H520 V330 M520 365 H790 V330 M790 365 H930 V330 M930 365 H1080 V330"/>
+<path d="M110 385 H1080 M110 375 V395 M1080 375 V395"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="20" fill="#243447">
+<text x="165" y="420" text-anchor="middle">Шейка</text><text x="305" y="420" text-anchor="middle">Уступ</text><text x="455" y="420" text-anchor="middle">Посадка</text><text x="655" y="420" text-anchor="middle">Рабочая ступень</text><text x="860" y="420" text-anchor="middle">Шейка</text><text x="1005" y="420" text-anchor="middle">Торец</text>
+<text x="645" y="120" text-anchor="middle" fill="#526477">Пример шпоночного паза</text>
+<text x="600" y="480" text-anchor="middle" font-size="16" fill="#64748b">Схематично. Размеры, допуски и базы задаются чертежом конкретной детали.</text>
+</g>
+<g stroke="#526477" stroke-width="2" fill="none"><path d="M645 128 V145"/><path d="M645 135 l-7 -8 M645 135 l7 -8"/></g>
+</svg>

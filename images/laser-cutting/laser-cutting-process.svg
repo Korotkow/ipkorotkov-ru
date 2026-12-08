@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+<title id="title">Принцип лазерной резки листового металла</title>
+<desc id="desc">Схема лазерной головки, фокусирующей линзы, сопла, лазерного луча и листа металла с зоной реза и удалением расплава вспомогательным газом.</desc>
+<defs>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#b9c5d0"/><stop offset="1" stop-color="#657786"/></linearGradient>
+ <linearGradient id="head" x2="0" y2="1"><stop stop-color="#dfe7ef"/><stop offset="1" stop-color="#8b9aaa"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="620" rx="26" fill="#f3f6f9"/>
+<text x="60" y="68" font-family="Arial,sans-serif" font-size="32" font-weight="700" fill="#172b3a">Как работает лазерная резка</text>
+<text x="60" y="105" font-family="Arial,sans-serif" font-size="18" fill="#506273">Упрощённая технологическая схема, не в масштабе</text>
+<rect x="485" y="145" width="230" height="105" rx="18" fill="url(#head)" stroke="#526577" stroke-width="3"/>
+<rect x="535" y="250" width="130" height="80" rx="12" fill="#8b9aaa" stroke="#526577" stroke-width="3"/>
+<path d="M555 330 L645 330 L620 410 L580 410 Z" fill="#aebbc7" stroke="#526577" stroke-width="3"/>
+<ellipse cx="600" cy="410" rx="20" ry="7" fill="#263d50"/>
+<path d="M600 250 L600 398" stroke="#ff3d38" stroke-width="8" filter="url(#glow)"/>
+<path d="M600 398 L600 480" stroke="#ff7a32" stroke-width="5" stroke-dasharray="7 7"/>
+<path d="M600 410 L600 480" stroke="#f59e0b" stroke-width="2"/>
+<path d="M160 480 H1040 L1010 525 H190 Z" fill="url(#steel)" stroke="#425466" stroke-width="3"/>
+<path d="M600 480 L600 526" stroke="#e64b35" stroke-width="5"/>
+<path d="M570 485 Q550 465 540 445 M630 485 Q650 465 660 445" fill="none" stroke="#e68a26" stroke-width="4" stroke-linecap="round"/>
+<path d="M560 390 L525 350" stroke="#526577" stroke-width="2"/>
+<text x="280" y="342" font-family="Arial,sans-serif" font-size="20" fill="#23394b">Фокусирующая оптика</text>
+<path d="M465 348 L535 290" stroke="#526577" stroke-width="2" fill="none"/>
+<text x="760" y="210" font-family="Arial,sans-serif" font-size="20" fill="#23394b">Лазерная головка</text>
+<path d="M745 218 L715 218" stroke="#526577" stroke-width="2"/>
+<text x="760" y="370" font-family="Arial,sans-serif" font-size="20" fill="#23394b">Сопло и вспомогательный газ</text>
+<path d="M750 378 L646 385" stroke="#526577" stroke-width="2" fill="none"/>
+<text x="760" y="445" font-family="Arial,sans-serif" font-size="20" fill="#23394b">Фокус и зона реза</text>
+<path d="M745 450 L625 455" stroke="#526577" stroke-width="2" fill="none"/>
+<text x="760" y="565" font-family="Arial,sans-serif" font-size="20" fill="#23394b">Лист металла</text>
+<path d="M745 555 L700 510" stroke="#526577" stroke-width="2" fill="none"/>
+<text x="65" y="565" font-family="Arial,sans-serif" font-size="16" fill="#506273">Газ удаляет расплав из зоны реза; параметры зависят от материала и оборудования.</text>
+</svg>

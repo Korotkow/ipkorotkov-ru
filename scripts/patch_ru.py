@@ -12,3 +12,4 @@ subprocess.run([sys.executable,os.path.join(base,"publish_flanges.py")],check=Tr
 subprocess.run([sys.executable,os.path.join(base,"publish_pulleys.py")],check=True)
 subprocess.run([sys.executable,os.path.join(base,"publish_rollers.py")],check=True)
 subprocess.run([sys.executable,os.path.join(base,"publish_new_articles.py")],check=True)
+subprocess.run([sys.executable,os.path.join(base,'add_articles_menu.py'),sys.argv[1] if len(sys.argv)>1 else 'site'],check=True)

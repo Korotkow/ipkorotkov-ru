@@ -93,12 +93,12 @@ for page in site.rglob("*.html"):
     def repair_menu(match):
         content = match.group(0)
         content = re.sub(
-            r"<li\b[^>]*>.*?<a\b[^>]*href=[\"'](?:https?://[^/]+)?/?stati/(?:index\.html)?(?:[?#][^\"']*)?[\"'][^>]*>.*?</a>.*?</li>",
+            r"<li\b[^>]*>(?:(?!</li>).)*?<a\b[^>]*href=[\"'](?:https?://[^/]+)?/?stati/(?:index\.html)?(?:[?#][^\"']*)?[\"'][^>]*>(?:(?!</a>).)*?</a>(?:(?!</li>).)*?</li>",
             "",
             content, count=0, flags=re.I | re.S
         )
         contact = re.search(
-            r"<li\b[^>]*>.*?<a\b[^>]*href=[\"'](?:https?://[^/]+)?/(?:kontakty|contacts)/?(?:[?#][^\"']*)?[\"'][^>]*>.*?</a>.*?</li>",
+            r"<li\b[^>]*>(?:(?!</li>).)*?<a\b[^>]*href=[\"'](?:https?://[^/]+)?/(?:kontakty|contacts)/?(?:[?#][^\"']*)?[\"'][^>]*>(?:(?!</a>).)*?</a>(?:(?!</li>).)*?</li>",
             content, flags=re.I | re.S
         )
         if contact:

@@ -93,7 +93,7 @@ for page in site.rglob("*.html"):
     def repair_menu(match):
         content = match.group(0)
         content = re.sub(
-            r"<li\b[^>]*>.*?<a\b[^>]*href=[\"'](?:https?://[^/]+)?/stati/?(?:[?#][^\"']*)?[\"'][^>]*>.*?</a>.*?</li>",
+            r"<li\b[^>]*>.*?<a\b[^>]*href=[\"'](?:https?://[^/]+)?/?stati/(?:index\.html)?(?:[?#][^\"']*)?[\"'][^>]*>.*?</a>.*?</li>",
             "",
             content, count=0, flags=re.I | re.S
         )

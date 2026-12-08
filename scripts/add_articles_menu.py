@@ -88,14 +88,14 @@ for page in site.rglob("*.html"):
         content = match.group(0)
         # Reposition an already-present item before Contacts on every build.
         content = re.sub(
-            r"<li\\b[^>]*>.*?<a\\b[^>]*href=[\"']/(?:kontakty|contacts)/?[\"'][^>]*>.*?</a>.*?</li>",
+            r"<li\b[^>]*>.*?<a\b[^>]*href=[\"']/(?:kontakty|contacts)/?[\"'][^>]*>.*?</a>.*?</li>",
             lambda m: menu_item + m.group(0) if 'menu-item-articles' not in m.group(0) else m.group(0),
             content, count=1, flags=re.I | re.S
         )
         if 'href="/stati/"' in content or "href='/stati/'" in content:
             return content
         contact = re.search(
-            r"<li\\b[^>]*>.*?<a\\b[^>]*href=[\"']/(?:kontakty|contacts)/?[\"'][^>]*>.*?</a>.*?</li>",
+            r"<li\b[^>]*>.*?<a\b[^>]*href=[\"']/(?:kontakty|contacts)/?[\"'][^>]*>.*?</a>.*?</li>",
             content, flags=re.I | re.S
         )
         if contact:

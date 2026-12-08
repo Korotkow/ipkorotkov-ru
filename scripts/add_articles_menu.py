@@ -94,11 +94,11 @@ for page in site.rglob("*.html"):
 
     # Rebuild only the primary menu so old relative/absolute Articles links cannot accumulate.
     def repair_menu(match):
-        opening = re.match(r"<ul\\b[^>]*>", match.group(0), flags=re.I).group(0)
+        opening = re.match(r"<ul\b[^>]*>", match.group(0), flags=re.I).group(0)
         return opening + menu_items + "</ul>"
 
     data = re.sub(
-        r"<ul\\b[^>]*id=[\\\"']menu-primary-menu[\\\"'][^>]*>.*?</ul>",
+        r'<ul\b[^>]*id="menu-primary-menu"[^>]*>.*?</ul>',
         repair_menu, data, flags=re.I | re.S
     )
     if data != original:

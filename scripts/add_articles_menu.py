@@ -50,8 +50,16 @@ hub = """<!doctype html>
 <title>Статьи о металлообработке — ИП Коротков</title>
 <meta name="description" content="Практические статьи о токарной и фрезерной обработке, изготовлении деталей, материалах, чертежах и точности.">
 <link rel="canonical" href="https://ipkorotkov.ru/stati/">
+<link rel="icon" href="https://ipkorotkov.ru/wp-content/uploads/2026/11/search_16604290-150x150.png" type="image/png" sizes="150x150">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#263445;font:16px/1.65 Arial,sans-serif}
+.article-site-nav{width:100%;background:#fff;border-bottom:1px solid #e6ebf1;box-shadow:0 2px 10px rgba(25,45,65,.04);font:15px/1.4 Arial,sans-serif}
+.article-site-nav__inner{max-width:1160px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.article-site-nav__brand{font-weight:700;color:#20344c;text-decoration:none;white-space:nowrap}
+.article-site-nav__links{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.article-site-nav a{color:#34495e;text-decoration:none}.article-site-nav a:hover{color:#2878df}
+.article-site-nav__links a[aria-current="page"]{color:#2878df;font-weight:700}
+@media(max-width:620px){.article-site-nav__inner{align-items:flex-start;flex-direction:column;padding:13px 16px;gap:10px}.article-site-nav__links{gap:12px 18px}}
 main{max-width:1160px;margin:0 auto;padding:52px 22px 72px}
 .eyebrow{color:#2878df;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:10px 0 14px;color:#17283d}
@@ -63,7 +71,7 @@ h2{font-size:19px;line-height:1.35;margin:12px 0 8px}h2 a{color:#20344c;text-dec
 p{font-size:14px;color:#687789;margin:0 0 18px}.read-more{margin-top:auto;color:#2878df;text-decoration:none;font-weight:700;font-size:14px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){main{padding:34px 16px 52px}.grid{grid-template-columns:1fr}.article-card{min-height:0}}
-</style></head><body><main><div class="eyebrow">Полезные материалы</div>
+</style></head><body><nav class="article-site-nav" aria-label="Основная навигация"><div class="article-site-nav__inner"><a class="article-site-nav__brand" href="/">ИП Коротков С.В.</a><div class="article-site-nav__links"><a href="/">Главная</a><a href="/uslugi/">Услуги</a><a href="/stati/" aria-current="page">Статьи</a><a href="/kontakty/">Контакты</a></div></div></nav><main><div class="eyebrow">Полезные материалы</div>
 <h1>Статьи о металлообработке</h1>
 <p class="intro">Разбираем технологии обработки металла, изготовление деталей по чертежам, выбор материалов, посадки и контроль размеров. Материалы помогут подготовить исходные данные для заказа и лучше понять производственный процесс.</p>
 <section class="grid">

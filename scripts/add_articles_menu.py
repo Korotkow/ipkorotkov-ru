@@ -74,9 +74,24 @@ hub_dir = site / "stati"
 hub_dir.mkdir(parents=True, exist_ok=True)
 (hub_dir / "index.html").write_text(hub, encoding="utf-8")
 
-# Add the same item to each desktop and mobile Kubio menu, without duplicating it on reruns.
+# Add a visible site navigation to article pages and repair the primary menu.
 menu_item = '<li id="menu-item-articles" class="menu-item menu-item-type-custom menu-item-articles"><a href="/stati/" style=";--kubio-menu-item-depth:0">Статьи</a></li>'
-updated = 0
+article_slugs = {url.strip("/").split("/")[-1] for _, _, url in articles}
+favicon = '<link rel="icon" href="https://ipkorotkov.ru/wp-content/uploads/2026/11/search_16604290-150x150.png" type="image/png" sizes="150x150">'
+nav_css = """<style id="article-site-navigation">
+.article-site-nav{width:100%;background:#fff;border-bottom:1px solid #e6ebf1;box-shadow:0 2px 10px rgba(25,45,65,.04);font:15px/1.4 Arial,sans-serif}
+.article-site-nav__inner{max-width:1160px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.article-site-nav__brand{font-weight:700;color:#20344c;text-decoration:none;white-space:nowrap}
+.article-site-nav__links{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.article-site-nav a{color:#34495e;text-decoration:none}
+.article-site-nav a:hover{color:#2878df}
+.article-site-nav__links a[aria-current="page"]{color:#2878df;font-weight:700}
+.article-back-link{max-width:1160px;margin:22px auto 0;padding:0 22px;font:600 15px/1.5 Arial,sans-serif}
+.article-back-link a{color:#2878df;text-decoration:none}
+.article-back-link a:hover{text-decoration:underline}
+@media(max-width:620px){.article-site-nav__inner{align-items:flex-start;flex-direction:column;padding:13px 16px;gap:10px}.article-site-nav__links{gap:12px 18px}.article-back-link{padding:0 16px;margin-top:16px}}
+</style>"""
+updated_count = 0
 for page in site.rglob("*.html"):
     if page == hub_dir / "index.html":
         continue
@@ -84,32 +99,60 @@ for page in site.rglob("*.html"):
         data = page.read_text(encoding="utf-8", errors="ignore")
     except OSError:
         continue
-    def add_item(match):
+    original = data
+
+    # Ensure an explicit browser favicon declaration exists.
+    if not re.search(r'<link\b[^>]*rel=["\'](?:shortcut )?icon["\']', data, flags=re.I):
+        data = re.sub(r'</head>', favicon + '\n</head>', data, count=1, flags=re.I)
+
+    # Article pages receive a compact, responsive navigation and an obvious route back.
+    if page.parent.name in article_slugs:
+        if 'id="article-site-navigation"' not in data:
+            data = re.sub(r'</head>', nav_css + '\n</head>', data, count=1, flags=re.I)
+        if 'class="article-site-nav"' not in data:
+            current = page.parent.name
+            nav = (
+                '<nav class="article-site-nav" aria-label="Основная навигация"><div class="article-site-nav__inner">'
+                '<a class="article-site-nav__brand" href="/">ИП Коротков С.В.</a>'
+                '<div class="article-site-nav__links">'
+                '<a href="/">Главная</a><a href="/uslugi/">Услуги</a>'
+                '<a href="/stati/" aria-current="page">Статьи</a><a href="/kontakty/">Контакты</a>'
+                '</div></div></nav>'
+            )
+            data = re.sub(r'(<body\b[^>]*>)', lambda m: m.group(1) + '\n' + nav, data, count=1, flags=re.I)
+        if 'class="article-back-link"' not in data:
+            back = '<div class="article-back-link"><a href="/stati/">← Все статьи</a></div>'
+            match = re.search(r'<div class="entry-content[^"]*"[^>]*>', data, flags=re.I)
+            if match:
+                data = data[:match.start()] + back + data[match.start():]
+            else:
+                data = re.sub(r'(<body\b[^>]*>.*?</nav>)', lambda m: m.group(1) + back, data, count=1, flags=re.I|re.S)
+
+    # On pages that have the original WordPress primary menu, keep exactly one
+    # Articles item and place it immediately before Contacts.
+    def repair_menu(match):
         content = match.group(0)
-        # Remove every previous Articles entry first; this makes the patch idempotent.
         content = re.sub(
-            r'<li\\b(?=[^>]*\\bid=["\\']menu-item-articles["\\'])[^>]*>.*?</li>',
-            '',
-            content, flags=re.I | re.S
+            r"<li\b[^>]*>.*?<a\b[^>]*href=[\"'](?:https?://[^/]+)?/stati/?(?:[?#][^\"']*)?[\"'][^>]*>.*?</a>.*?</li>",
+            "",
+            content, count=0, flags=re.I | re.S
         )
-        content = re.sub(
-            r'<li\\b[^>]*>.*?<a\\b[^>]*href=["\\'](?:https?://[^/]+)?/stati/?(?:[?#][^"\\']*)?["\\'][^>]*>.*?</a>.*?</li>',
-            '',
-            content, flags=re.I | re.S
-        )
-        # Insert exactly one Articles item immediately before the Contacts item.
         contact = re.search(
-            r'<li\\b[^>]*>.*?<a\\b[^>]*href=["\\'](?:https?://[^/]+)?/(?:kontakty|contacts)/?(?:[?#][^"\\']*)?["\\'][^>]*>.*?</a>.*?</li>',
+            r"<li\b[^>]*>.*?<a\b[^>]*href=[\"'](?:https?://[^/]+)?/(?:kontakty|contacts)/?(?:[?#][^\"']*)?[\"'][^>]*>.*?</a>.*?</li>",
             content, flags=re.I | re.S
         )
         if contact:
             return content[:contact.start()] + menu_item + content[contact.start():]
         return content.replace("</ul>", menu_item + "</ul>", 1)
-    new_data, count = re.subn(r'<ul[^>]*id=["\\']menu-primary-menu["\\'][^>]*>.*?</ul>', add_item, data, flags=re.I | re.S)
-    if count and new_data != data:
-        page.write_text(new_data, encoding="utf-8")
-        updated += 1
+
+    data = re.sub(
+        r"<ul\b[^>]*id=[\"']menu-primary-menu[\"'][^>]*>.*?</ul>",
+        repair_menu, data, flags=re.I | re.S
+    )
+    if data != original:
+        page.write_text(data, encoding="utf-8")
+        updated_count += 1
 
 print("Articles found:", len(articles))
-print("Menu pages updated:", updated)
+print("Pages with navigation/favicon updates:", updated_count)
 print("Hub:", hub_dir / "index.html")

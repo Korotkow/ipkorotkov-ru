@@ -4,3 +4,4 @@ base=os.path.dirname(os.path.abspath(__file__))
 # Run the legacy patch loader in its own process: its payload may terminate execution.
 subprocess.run([sys.executable,os.path.join(base,"loader13.py")],check=True)
 subprocess.run([sys.executable,os.path.join(base,"publish_cnc.py")],check=True)
+subprocess.run([sys.executable,os.path.join(base,"publish_manual.py")],check=True)

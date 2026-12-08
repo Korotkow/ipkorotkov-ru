@@ -23,11 +23,11 @@ for item in items:
                   f'style="display:block;width:100%;height:auto;border-radius:12px;" />'
                   f'<figcaption style="margin-top:8px;color:#526d82;font-size:14px;">'
                   f'{html.escape(title)} — техническая схема</figcaption></figure>')
-        if not re.search(r'<img\\b', body, flags=re.I):
-            body, n = re.subn(r'(<p\\b[^>]*class=["\\'][^"\\']*lead[^"\\']*["\\'][^>]*>.*?</p>)',
+        if not re.search(r'<img\b', body, flags=re.I):
+            body, n = re.subn(r'(<p\b[^>]*class=["\'][^"\']*lead[^"\']*["\'][^>]*>.*?</p>)',
                               lambda m: m.group(1) + figure, body, count=1, flags=re.I|re.S)
             if n == 0:
-                body = re.sub(r'(</article>)', figure + r'\\1', body, count=1, flags=re.I)
+                body = re.sub(r'(</article>)', figure + r'\1', body, count=1, flags=re.I)
     # The article body must contain one semantic H1; source files keep reusable H2/H3 sections.
     if not re.search(r"<h1\b", body, flags=re.I):
         body = re.sub(r"(<article\b[^>]*>)", lambda m: m.group(1) + f"<h1>{html.escape(title)}</h1>", body, count=1, flags=re.I)

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">Схема промышленного ролика</title>
+<desc id="desc">Условный ролик с цилиндрическим корпусом, валом, опорными шейками и посадочными участками.</desc>
+<rect width="1200" height="650" rx="24" fill="#f5f8fb"/>
+<g font-family="Arial,sans-serif" fill="#18324b">
+<text x="55" y="62" font-size="30" font-weight="700">Ролик: основные элементы конструкции</text>
+<text x="55" y="100" font-size="18" fill="#526a80">Схема условная — конструкция корпуса и опор зависит от оборудования</text>
+<g transform="translate(170 230)">
+<rect x="0" y="40" width="720" height="180" rx="8" fill="#d9e4ed" stroke="#24445f" stroke-width="4"/>
+<rect x="-65" y="95" width="65" height="70" fill="#b9cbd9" stroke="#24445f" stroke-width="4"/>
+<rect x="720" y="95" width="65" height="70" fill="#b9cbd9" stroke="#24445f" stroke-width="4"/>
+<rect x="-120" y="112" width="55" height="36" fill="#fff" stroke="#24445f" stroke-width="4"/>
+<rect x="785" y="112" width="55" height="36" fill="#fff" stroke="#24445f" stroke-width="4"/>
+<path d="M-120 130H840" stroke="#24445f" stroke-width="3" stroke-dasharray="10 8"/>
+<path d="M300 40V-25L250 -65" stroke="#24445f" stroke-width="2" fill="none"/>
+<text x="130" y="-75" font-size="20">Рабочая поверхность корпуса</text>
+<path d="M-30 130L-75 250" stroke="#24445f" stroke-width="2"/>
+<text x="-170" y="280" font-size="20">Опорная шейка</text>
+<path d="M810 130L875 240" stroke="#24445f" stroke-width="2"/>
+<text x="820" y="275" font-size="20">Цапфа / крепление</text>
+<text x="360" y="270" text-anchor="middle" font-size="21">Условный боковой вид</text>
+</g>
+<g transform="translate(970 250)">
+<circle cx="0" cy="0" r="115" fill="#d9e4ed" stroke="#24445f" stroke-width="4"/>
+<circle cx="0" cy="0" r="47" fill="#b9cbd9" stroke="#24445f" stroke-width="4"/>
+<circle cx="0" cy="0" r="23" fill="#fff" stroke="#24445f" stroke-width="4"/>
+<path d="M-145 0H145M0 -145V145" stroke="#829bad" stroke-width="2" stroke-dasharray="7 7"/>
+<text x="0" y="170" text-anchor="middle" font-size="21">Поперечное сечение</text>
+<path d="M20 25L110 90" stroke="#24445f" stroke-width="2"/>
+<text x="95" y="115" font-size="18">Корпус</text>
+</g>
+<text x="55" y="610" font-size="16" fill="#526a80">Не использовать как производственный чертёж: размеры, посадки и допуски задаются документацией узла.</text>
+</g></svg>

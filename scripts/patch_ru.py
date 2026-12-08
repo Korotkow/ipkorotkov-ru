@@ -10,3 +10,4 @@ subprocess.run([sys.executable,os.path.join(base,"publish_bushings.py")],check=T
 subprocess.run([sys.executable,os.path.join(base,"publish_laser.py")],check=True)
 subprocess.run([sys.executable,os.path.join(base,"publish_flanges.py")],check=True)
 subprocess.run([sys.executable,os.path.join(base,"publish_pulleys.py")],check=True)
+subprocess.run([sys.executable,os.path.join(base,"publish_rollers.py")],check=True)

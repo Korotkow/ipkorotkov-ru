@@ -8,6 +8,7 @@ site = Path(sys.argv[1] if len(sys.argv) > 1 else "site")
 excluded = {
     "stati", "uslugi", "kontakty", "dostavka_i_regiony", "author",
     "category", "tag", "2026", "wp-content", "wp-includes", "wp-admin",
+    "iz-chego-delayut-vtulki", "материалы-для-токарных-работ", "сроки-и-точность-токарной-обработки",
 }
 def page_title(path):
     data = path.read_text(encoding="utf-8", errors="ignore")
@@ -92,6 +93,17 @@ for page in site.rglob("*.html"):
         continue
     original = data
 
+    # Every article card must point to a page whose canonical URL is that same article.
+    page_slug = page.parent.name
+    article_url = next((url for _, _, url in articles if url.strip("/") == page_slug), None)
+    if article_url:
+        canonical_url = "https://ipkorotkov.ru" + article_url
+        data, _ = re.subn(
+            r'<link\\b(?=[^>]*\\brel=["\\']canonical["\\'])[^>]*>',
+            lambda _: f'<link rel="canonical" href="{canonical_url}" />',
+            data, count=1, flags=re.I | re.S
+        )
+
     # Rebuild only the primary menu so old relative/absolute Articles links cannot accumulate.
     def repair_menu(match):
         opening = re.match(r"<ul\b[^>]*>", match.group(0), flags=re.I).group(0)
@@ -104,6 +116,35 @@ for page in site.rglob("*.html"):
     if data != original:
         page.write_text(data, encoding="utf-8")
         updated_count += 1
+
+# Keep legacy duplicate URLs available as noindex redirects, but out of the article catalog.
+legacy_aliases = {
+    "iz-chego-delayut-vtulki": "iz-chem-delayut-vtulki",
+    "материалы-для-токарных-работ": "materialy-dlya-tokarnyh-rabot",
+    "сроки-и-точность-токарной-обработки": "sroki-i-tochnost-tokarnoy-obrabotki",
+}
+for alias_slug, target_slug in legacy_aliases.items():
+    alias_dir = site / alias_slug
+    if not alias_dir.is_dir():
+        continue
+    target_url = f"https://ipkorotkov.ru/{target_slug}/"
+    redirect = f\'''<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Страница перенесена</title><link rel="canonical" href="{target_url}">
+<meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url={target_url}">
+<script>location.replace("{target_url}");</script></head><body><p>Статья перенесена: <a href="{target_url}">открыть актуальную версию</a>.</p></body></html>\'''
+    (alias_dir / "index.html").write_text(redirect, encoding="utf-8")
+
+# Remove redirected aliases from the XML sitemap so search engines discover only canonical article URLs.
+sitemap = site / "sitemap.xml"
+if sitemap.exists():
+    sitemap_text = sitemap.read_text(encoding="utf-8")
+    for alias_slug in legacy_aliases:
+        sitemap_text = re.sub(
+            r"<url>(?:(?!</url>).)*" + re.escape(alias_slug) + r"(?:(?!</url>).)*</url>\\s*",
+            "", sitemap_text, flags=re.I | re.S
+        )
+    sitemap.write_text(sitemap_text, encoding="utf-8")
 
 print("Articles found:", len(articles))
 print("Pages with navigation/favicon updates:", updated_count)

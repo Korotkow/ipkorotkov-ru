@@ -30,6 +30,6 @@ for item in items:
     if sitemap.exists():
         content = sitemap.read_text(encoding="utf-8")
         if url not in content:
-            content = content.replace("</urlset>", f"<url><loc>{html.escape(url)}</loc></url>\\n</urlset>")
+            content = content.replace("</urlset>", f"<url><loc>{html.escape(url)}</loc></url>\n</urlset>")
             sitemap.write_text(content, encoding="utf-8")
     print("Created", output, "bytes", output.stat().st_size)

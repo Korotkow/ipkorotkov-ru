@@ -12,11 +12,18 @@ pattern = r'(<div class="entry-content[^"]*"[^>]*>).*?(</div></div></div></div><
 for item in items:
     slug, title, description = item["slug"], item["title"], item["description"]
     body = Path("scripts/articles", item["file"]).read_text(encoding="utf-8")
+    # The article body must contain one semantic H1; source files keep reusable H2/H3 sections.
+    if not re.search(r"<h1\\b", body, flags=re.I):
+        body = re.sub(r"(<article\\b[^>]*>)", lambda m: m.group(1) + f"<h1>{html.escape(title)}</h1>", body, count=1, flags=re.I)
     updated, count = re.subn(pattern, lambda match: match.group(1) + body + match.group(2), source, count=1, flags=re.S)
     if count != 1:
         raise SystemExit(f"Could not safely locate article content container for {slug}")
     url = "https://ipkorotkov.ru/" + slug + "/"
-    updated = re.sub(r"<title>.*?</title>", lambda _: f"<title>{html.escape(title)}</title>", updated, count=1, flags=re.S)
+    # The exported WordPress template contains two title elements; keep exactly one.
+    updated = re.sub(r"<title>.*?</title>", "", updated, flags=re.S)
+    updated = re.sub(r"(<meta charset=[^>]+>)", lambda m: m.group(1) + f"\\n<title>{html.escape(title)}</title>", updated, count=1, flags=re.I)
+    # Drop stale duplicate image preloads inherited from the source-page template.
+    updated = re.sub(r'<link rel="preload" as="image"[^>]*>\\s*', "", updated, flags=re.I)
     updated = re.sub(r'<meta name="description" content="[^"]*"\s*/?>', lambda _: f'<meta name="description" content="{html.escape(description, quote=True)}" />', updated, count=1)
     updated = re.sub(r'<link rel="canonical" href="[^"]*"\s*/?>', lambda _: f'<link rel="canonical" href="{url}" />', updated, count=1)
     updated = re.sub(r'<meta property="og:title" content="[^"]*"\s*/?>', lambda _: f'<meta property="og:title" content="{html.escape(title, quote=True)}" />', updated, count=1)

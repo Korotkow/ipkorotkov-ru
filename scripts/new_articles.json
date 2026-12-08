@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "narezanie-rezby-na-tokarnom-stanke",
+    "title": "Нарезание внутренней и наружной резьбы на токарном станке: технология и контроль",
+    "description": "Как подготовить заготовку, настроить подачу по шагу, нарезать наружную и внутреннюю резьбу и проверить профиль, шаг и посадку.",
+    "file": "narezanie-rezby-na-tokarnom-stanke.html"
+  },
+  {
+    "slug": "izgotovlenie-shponochnyh-pazov",
+    "title": "Изготовление шпоночных пазов: размеры, обработка и контроль",
+    "description": "Как назначают размеры шпоночного паза, выбирают способ фрезерования и контролируют ширину, глубину и положение паза.",
+    "file": "izgotovlenie-shponochnyh-pazov.html"
+  },
+  {
+    "slug": "rastochka-otverstij-na-stanke",
+    "title": "Расточка отверстий: точность, соосность и последовательность операций",
+    "description": "Когда нужна расточка вместо сверления, как базировать деталь, уменьшить вибрации и проверить геометрию отверстия.",
+    "file": "rastochka-otverstij-na-stanke.html"
+  },
+  {
+    "slug": "sverlenie-glubokih-otverstij-v-metalle",
+    "title": "Сверление глубоких отверстий в металле: подготовка и ограничения",
+    "description": "Как подготовить отверстие, выбрать инструмент и организовать удаление стружки при сверлении глубоких каналов.",
+    "file": "sverlenie-glubokih-otverstij-v-metalle.html"
+  },
+  {
+    "slug": "obrabotka-nerzhaveyushchej-stali-na-tokarnom-stanke",
+    "title": "Обработка нержавеющей стали на токарном станке: инструмент и режимы",
+    "description": "Особенности точения нержавеющих сталей: наклёп, тепло, стружка, геометрия инструмента и контроль поверхности.",
+    "file": "obrabotka-nerzhaveyushchej-stali-na-tokarnom-stanke.html"
+  },
+  {
+    "slug": "tokarnaya-obrabotka-alyuminiya",
+    "title": "Токарная обработка алюминия: чистота поверхности и точность",
+    "description": "Как точить алюминиевые сплавы, уменьшать налипание материала, получать чистую поверхность и контролировать размер.",
+    "file": "tokarnaya-obrabotka-alyuminiya.html"
+  },
+  {
+    "slug": "obrabotka-latuni-i-bronzy",
+    "title": "Обработка латуни и бронзы: различия материалов и технология",
+    "description": "Чем отличаются латунь и бронза при токарной обработке, что учитывать при выборе инструмента, заготовки и контроля.",
+    "file": "obrabotka-latuni-i-bronzy.html"
+  },
+  {
+    "slug": "pripuski-na-mehanicheskuyu-obrabotku",
+    "title": "Припуски на механическую обработку: как выбрать заготовку",
+    "description": "От чего зависит припуск при точении и фрезеровании, почему нельзя назначать его произвольно и как учитывать базирование.",
+    "file": "pripuski-na-mehanicheskuyu-obrabotku.html"
+  },
+  {
+    "slug": "posadki-valov-i-otverstij",
+    "title": "Посадки валов и отверстий: как читать обозначения на чертеже",
+    "description": "Что означают поля допусков и посадки, как читать обозначения вроде H7 и h6 и какие размеры важно согласовать.",
+    "file": "posadki-valov-i-otverstij.html"
+  },
+  {
+    "slug": "izgotovlenie-detali-po-obraztsu-bez-chertezha",
+    "title": "Изготовление детали по образцу без чертежа: замеры и ограничения",
+    "description": "Какие измерения и фотографии нужны для копирования детали, как определить базы и какие параметры нельзя восстановить по образцу.",
+    "file": "izgotovlenie-detali-po-obraztsu-bez-chertezha.html"
+  },
+  {
+    "slug": "obrabotka-svarnyh-konstruktsij",
+    "title": "Механическая обработка сварных конструкций: базирование и деформации",
+    "description": "Как планировать обработку сварных деталей, учитывать остаточные напряжения, выбирать базы и контролировать геометрию.",
+    "file": "obrabotka-svarnyh-konstruktsij.html"
+  },
+  {
+    "slug": "kontrol-razmerov-tokarnyh-i-frezernyh-detalej",
+    "title": "Контроль размеров после токарной и фрезерной обработки",
+    "description": "Как выбирать штангенциркуль, микрометр, нутромер и индикатор, измерять детали и фиксировать результаты контроля.",
+    "file": "kontrol-razmerov-tokarnyh-i-frezernyh-detalej.html"
+  },
+  {
+    "slug": "izgotovlenie-partii-detalej-na-zakaz",
+    "title": "Изготовление партии деталей на заказ: повторяемость и стоимость",
+    "description": "Что влияет на цену и стабильность партии: чертёж, материал, оснастка, базирование, допуски и объём контроля.",
+    "file": "izgotovlenie-partii-detalej-na-zakaz.html"
+  },
+  {
+    "slug": "vybor-zagotovki-dlya-tokarnoj-detali",
+    "title": "Как выбрать заготовку для токарной детали: круг, труба, поковка или отливка",
+    "description": "Как сравнить виды металлических заготовок по форме, припуску, структуре материала, отходам и затратам на обработку.",
+    "file": "vybor-zagotovki-dlya-tokarnoj-detali.html"
+  }
+]

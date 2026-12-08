@@ -34,3 +34,25 @@ if sm.exists():
         sitemap=sitemap.replace("</urlset>",f"<url><loc>{html.escape(url)}</loc></url>\n</urlset>")
         sm.write_text(sitemap,encoding="utf-8")
 print("Created",out,"bytes",out.stat().st_size)
+
+
+# Export the existing materials article at its canonical public URL and retain a typo-safe alias.
+source_body = Path("scripts/vtulki_content.html").read_text(encoding="utf-8")
+canonical_slug = "iz-chem-delayut-vtulki"
+canonical_title = "Из чего делают втулки: бронза, сталь, капролон"
+canonical_description = "Как выбрать материал для втулки: бронза, сталь, нержавейка и капролон, их свойства, ограничения и условия применения."
+canonical_url = "https://ipkorotkov.ru/" + canonical_slug + "/"
+canonical_html, count = re.subn(pattern, lambda m: m.group(1) + source_body + m.group(2), source, count=1, flags=re.S)
+if count != 1:
+    raise SystemExit("Could not safely build the canonical bushing-material article")
+canonical_html = re.sub(r"<title>.*?</title>", lambda _: f"<title>{html.escape(canonical_title)}</title>", canonical_html, count=1, flags=re.S)
+canonical_html = re.sub(r'<meta name="description" content="[^"]*"\s*/?>', lambda _: f'<meta name="description" content="{html.escape(canonical_description, quote=True)}" />', canonical_html, count=1)
+canonical_html = re.sub(r'<link rel="canonical" href="[^"]*"\s*/?>', lambda _: f'<link rel="canonical" href="{canonical_url}" />', canonical_html, count=1)
+canonical_html = re.sub(r'<meta property="og:title" content="[^"]*"\s*/?>', lambda _: f'<meta property="og:title" content="{html.escape(canonical_title, quote=True)}" />', canonical_html, count=1)
+canonical_html = re.sub(r'<meta property="og:description" content="[^"]*"\s*/?>', lambda _: f'<meta property="og:description" content="{html.escape(canonical_description, quote=True)}" />', canonical_html, count=1)
+canonical_html = re.sub(r'<meta property="og:url" content="[^"]*"\s*/?>', lambda _: f'<meta property="og:url" content="{canonical_url}" />', canonical_html, count=1)
+canonical_html = re.sub(r'<script type="application/ld\+json" class="yoast-schema-graph">.*?</script>', "", canonical_html, count=1, flags=re.S)
+canonical_out = root / canonical_slug / "index.html"
+canonical_out.parent.mkdir(parents=True, exist_ok=True)
+canonical_out.write_text(canonical_html, encoding="utf-8")
+print("Created canonical bushing-material article", canonical_out)

@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Add a compact Articles hub and a persistent Articles item to desktop/mobile menus."""
+from pathlib import Path
+from html import escape
+import re, sys
+
+site = Path(sys.argv[1] if len(sys.argv) > 1 else "site")
+excluded = {
+    "stati", "uslugi", "kontakty", "dostavka_i_regiony", "author",
+    "category", "tag", "2026", "wp-content", "wp-includes", "wp-admin",
+}
+def page_title(path):
+    data = path.read_text(encoding="utf-8", errors="ignore")
+    m = re.search(r"<title[^>]*>(.*?)</title>", data, re.I | re.S)
+    title = re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else path.parent.name.replace("-", " ").title()
+    title = re.sub(r"\s+", " ", title)
+    title = re.sub(r"\s*[|–—-]\s*ИП Коротков.*$", "", title, flags=re.I)
+    d = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']*)', data, re.I)
+    desc = re.sub(r"\s+", " ", d.group(1)).strip() if d else ""
+    return title, desc
+
+# Discover only top-level article pages; service and archive sections are not mixed into the blog.
+articles = []
+for folder in sorted(site.iterdir()):
+    if not folder.is_dir() or folder.name in excluded or folder.name.startswith("."):
+        continue
+    page = folder / "index.html"
+    if not page.is_file():
+        continue
+    title, desc = page_title(page)
+    if not title or title.lower() in {"page not found", "404"}:
+        continue
+    articles.append((title, desc, "/" + folder.name + "/"))
+
+# Keep the CNC build article as a small supplementary item, not a service/category.
+articles.sort(key=lambda x: (("чпу" in x[0].lower() or "cnc" in x[0].lower()), x[0].casefold()))
+cards = []
+for title, desc, url in articles:
+    is_cnc = "чпу" in title.lower() or "cnc" in title.lower()
+    label = "Дополнительный материал об оборудовании" if is_cnc else "Практический материал"
+    cards.append(
+        '<article class="article-card"><span class="article-label">' + escape(label) +
+        '</span><h2><a href="' + escape(url, quote=True) + '">' + escape(title) +
+        '</a></h2>' + ('<p>' + escape(desc) + '</p>' if desc else '') +
+        '<a class="read-more" href="' + escape(url, quote=True) + '">Читать статью →</a></article>'
+    )
+
+hub = """<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Статьи о металлообработке — ИП Коротков</title>
+<meta name="description" content="Практические статьи о токарной и фрезерной обработке, изготовлении деталей, материалах, чертежах и точности.">
+<link rel="canonical" href="https://ipkorotkov.ru/stati/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#263445;font:16px/1.65 Arial,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:52px 22px 72px}
+.eyebrow{color:#2878df;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:10px 0 14px;color:#17283d}
+.intro{max-width:760px;color:#5d6b7b;font-size:18px;margin:0 0 34px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.article-card{background:#fff;border:1px solid #e5eaf0;border-radius:12px;padding:22px;display:flex;flex-direction:column;min-height:220px;box-shadow:0 4px 16px rgba(30,55,80,.04)}
+.article-label{font-size:12px;color:#2878df;font-weight:700}
+h2{font-size:19px;line-height:1.35;margin:12px 0 8px}h2 a{color:#20344c;text-decoration:none}h2 a:hover{color:#2878df}
+p{font-size:14px;color:#687789;margin:0 0 18px}.read-more{margin-top:auto;color:#2878df;text-decoration:none;font-weight:700;font-size:14px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{padding:34px 16px 52px}.grid{grid-template-columns:1fr}.article-card{min-height:0}}
+</style></head><body><main><div class="eyebrow">Полезные материалы</div>
+<h1>Статьи о металлообработке</h1>
+<p class="intro">Разбираем технологии обработки металла, изготовление деталей по чертежам, выбор материалов, посадки и контроль размеров. Материалы помогут подготовить исходные данные для заказа и лучше понять производственный процесс.</p>
+<section class="grid">
+""" + "\n".join(cards) + """
+</section></main></body></html>
+"""
+hub_dir = site / "stati"
+hub_dir.mkdir(parents=True, exist_ok=True)
+(hub_dir / "index.html").write_text(hub, encoding="utf-8")
+
+# Add the same item to each desktop and mobile Kubio menu, without duplicating it on reruns.
+menu_item = '<li id="menu-item-articles" class="menu-item menu-item-type-custom menu-item-articles"><a href="/stati/" style=";--kubio-menu-item-depth:0">Статьи</a></li>'
+updated = 0
+for page in site.rglob("*.html"):
+    if page == hub_dir / "index.html":
+        continue
+    try:
+        data = page.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        continue
+    def add_item(match):
+        content = match.group(0)
+        if 'href="/stati/"' in content or "href='/stati/'" in content:
+            return content
+        return content.replace("</ul>", menu_item + "</ul>", 1)
+    new_data, count = re.subn(r'<ul[^>]*id=["\']menu-primary-menu["\'][^>]*>.*?</ul>', add_item, data, flags=re.I | re.S)
+    if count and new_data != data:
+        page.write_text(new_data, encoding="utf-8")
+        updated += 1
+
+print("Articles found:", len(articles))
+print("Menu pages updated:", updated)
+print("Hub:", hub_dir / "index.html")

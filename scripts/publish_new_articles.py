@@ -56,3 +56,24 @@ for item in items:
             content = content.replace("</urlset>", f"<url><loc>{html.escape(url)}</loc></url>\n</urlset>")
             sitemap.write_text(content, encoding="utf-8")
     print("Created", output, "bytes", output.stat().st_size)
+
+
+# Preserve the legacy, publicly referenced bushing-material URL and provide the requested spelling as an alias.
+canonical_slug = "iz-chem-delayut-vtulki"
+alias_slug = "iz-chego-delayut-vtulki"
+canonical_page = root / canonical_slug / "index.html"
+if canonical_page.exists():
+    alias_url = "https://ipkorotkov.ru/" + alias_slug + "/"
+    canonical_url = "https://ipkorotkov.ru/" + canonical_slug + "/"
+    alias_dir = root / alias_slug
+    alias_dir.mkdir(parents=True, exist_ok=True)
+    alias_html = f"""<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Из чего делают втулки — переход на актуальную страницу</title>
+<link rel="canonical" href="{canonical_url}">
+<meta name="robots" content="noindex,follow">
+<meta http-equiv="refresh" content="0;url={canonical_url}">
+<script>location.replace("{canonical_url}");</script></head>
+<body><p>Статья переехала: <a href="{canonical_url}">«Из чего делают втулки»</a>.</p></body></html>"""
+    (alias_dir / "index.html").write_text(alias_html, encoding="utf-8")
+    print("Created legacy URL alias", alias_url, "->", canonical_url)

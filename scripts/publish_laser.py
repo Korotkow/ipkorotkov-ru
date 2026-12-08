@@ -15,7 +15,8 @@ if n!=1:
 title="Лазерная резка листового металла: точность и подготовка DXF"
 description="Лазерная резка стали, нержавейки и алюминия по чертежам. Подготовка DXF, ширина реза, требования к отверстиям, качеству кромки и расчёту заказа."
 url="https://ipkorotkov.ru/"+slug+"/"
-updated=re.sub(r"<title>.*?</title>",lambda _:f"<title>{title}</title>",updated,count=1,flags=re.S)
+updated=re.sub(r"<title>.*?</title>","",updated,flags=re.S)
+updated=updated.replace("</head>",f"<title>{title}</title>\\n</head>",1)
 updated=re.sub(r'<meta name="description" content="[^"]*"\s*/?>',lambda _:f'<meta name="description" content="{description}" />',updated,count=1)
 updated=re.sub(r'<link rel="canonical" href="[^"]*"\s*/?>',lambda _:f'<link rel="canonical" href="{url}" />',updated,count=1)
 updated=re.sub(r'<meta property="og:title" content="[^"]*"\s*/?>',lambda _:f'<meta property="og:title" content="{title}" />',updated,count=1)

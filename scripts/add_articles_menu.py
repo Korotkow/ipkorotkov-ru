@@ -116,11 +116,11 @@ for page in site.rglob("*.html"):
         data, flags=re.I
     )
     icon_links = (
-        '<link rel="icon" type="image/png" sizes="32x32" href="https://ipkorotkov.ru/wp-content/uploads/2026/11/search_16604290-150x150.png">\\n'
-        '<link rel="icon" type="image/png" sizes="192x192" href="https://ipkorotkov.ru/wp-content/uploads/2026/11/search_16604290-300x300.png">\\n'
+        '<link rel="icon" type="image/png" sizes="32x32" href="https://ipkorotkov.ru/wp-content/uploads/2026/11/search_16604290-150x150.png">\n'
+        '<link rel="icon" type="image/png" sizes="192x192" href="https://ipkorotkov.ru/wp-content/uploads/2026/11/search_16604290-300x300.png">\n'
         '<link rel="apple-touch-icon" href="https://ipkorotkov.ru/wp-content/uploads/2026/11/search_16604290-300x300.png">'
     )
-    data = re.sub(r'</head>', icon_links + '\\n</head>', data, count=1, flags=re.I)
+    data = re.sub(r'</head>', icon_links + '\n</head>', data, count=1, flags=re.I)
 
     # Article pages receive a compact, responsive navigation and an obvious route back.
     if page.parent.name in article_slugs:

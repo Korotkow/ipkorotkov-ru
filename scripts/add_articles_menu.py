@@ -86,22 +86,26 @@ for page in site.rglob("*.html"):
         continue
     def add_item(match):
         content = match.group(0)
-        # Reposition an already-present item before Contacts on every build.
+        # Remove every previous Articles entry first; this makes the patch idempotent.
         content = re.sub(
-            r"<li\b[^>]*>.*?<a\b[^>]*href=[\"']/(?:kontakty|contacts)/?[\"'][^>]*>.*?</a>.*?</li>",
-            lambda m: menu_item + m.group(0) if 'menu-item-articles' not in m.group(0) else m.group(0),
-            content, count=1, flags=re.I | re.S
+            r'<li\\b(?=[^>]*\\bid=["\\']menu-item-articles["\\'])[^>]*>.*?</li>',
+            '',
+            content, flags=re.I | re.S
         )
-        if 'href="/stati/"' in content or "href='/stati/'" in content:
-            return content
+        content = re.sub(
+            r'<li\\b[^>]*>.*?<a\\b[^>]*href=["\\'](?:https?://[^/]+)?/stati/?(?:[?#][^"\\']*)?["\\'][^>]*>.*?</a>.*?</li>',
+            '',
+            content, flags=re.I | re.S
+        )
+        # Insert exactly one Articles item immediately before the Contacts item.
         contact = re.search(
-            r"<li\b[^>]*>.*?<a\b[^>]*href=[\"']/(?:kontakty|contacts)/?[\"'][^>]*>.*?</a>.*?</li>",
+            r'<li\\b[^>]*>.*?<a\\b[^>]*href=["\\'](?:https?://[^/]+)?/(?:kontakty|contacts)/?(?:[?#][^"\\']*)?["\\'][^>]*>.*?</a>.*?</li>',
             content, flags=re.I | re.S
         )
         if contact:
             return content[:contact.start()] + menu_item + content[contact.start():]
         return content.replace("</ul>", menu_item + "</ul>", 1)
-    new_data, count = re.subn(r'<ul[^>]*id=["\']menu-primary-menu["\'][^>]*>.*?</ul>', add_item, data, flags=re.I | re.S)
+    new_data, count = re.subn(r'<ul[^>]*id=["\\']menu-primary-menu["\\'][^>]*>.*?</ul>', add_item, data, flags=re.I | re.S)
     if count and new_data != data:
         page.write_text(new_data, encoding="utf-8")
         updated += 1

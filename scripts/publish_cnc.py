@@ -32,6 +32,6 @@ sm=root/"sitemap.xml"
 if sm.exists():
     sitemap=sm.read_text(encoding="utf-8")
     if url not in sitemap:
-        sitemap=sitemap.replace("</urlset>",f"<url><loc>{html.escape(url)}</loc></url>\\n</urlset>")
+        sitemap=sitemap.replace("</urlset>",f"<url><loc>{html.escape(url)}</loc></url>\n</urlset>")
         sm.write_text(sitemap,encoding="utf-8")
 print("Created",out,"bytes",out.stat().st_size)

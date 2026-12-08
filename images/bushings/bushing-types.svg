@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="t d">
+<title id="t">Типовые конструкции втулок</title><desc id="d">Цилиндрическая, фланцевая и ступенчатая втулки в техническом условном изображении.</desc>
+<defs><linearGradient id="m" x2="0" y2="1"><stop stop-color="#e7edf3"/><stop offset=".5" stop-color="#aebdca"/><stop offset="1" stop-color="#718596"/></linearGradient></defs>
+<rect width="960" height="420" rx="22" fill="#f5f8fb"/>
+<g fill="none" stroke="#243746" stroke-width="3" stroke-linejoin="round">
+<g transform="translate(75 90)"><path fill="url(#m)" d="M0 55h220v125H0z"/><path fill="#f5f8fb" d="M0 95h220v45H0z"/><path d="M0 55l36-22h220l-36 22M220 55l36-22v125l-36 22M0 55v125l36 22V33"/><path d="M0 95h220M0 140h220" stroke-dasharray="7 6"/></g>
+<g transform="translate(365 90)"><path fill="url(#m)" d="M0 75h205v105H0z"/><path fill="url(#m)" d="M0 40h45v175H0z"/><path fill="#f5f8fb" d="M0 105h205v45H0z"/><path d="M45 40h205v105l-45 35H0M205 75l45-35v105l-45 35"/><path d="M0 105h205M0 150h205" stroke-dasharray="7 6"/></g>
+<g transform="translate(680 90)"><path fill="url(#m)" d="M0 65h75v110h130V65h55v110h-55v35H75v-35H0z"/><path fill="#f5f8fb" d="M0 100h260v40H0z"/><path d="M75 65v110M205 65v110M0 100h260M0 140h260" stroke-dasharray="7 6"/></g>
+</g>
+<g font-family="Arial,sans-serif" fill="#243746" text-anchor="middle"><text x="185" y="325" font-size="24" font-weight="700">Цилиндрическая</text><text x="485" y="325" font-size="24" font-weight="700">Фланцевая</text><text x="810" y="325" font-size="24" font-weight="700">Ступенчатая</text><text x="480" y="375" font-size="16" fill="#607384">Форма выбирается по функции детали в узле</text></g></svg>

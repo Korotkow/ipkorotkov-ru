@@ -76,8 +76,12 @@ hub_dir.mkdir(parents=True, exist_ok=True)
 (hub_dir / "index.html").write_text(hub, encoding="utf-8")
 
 # Add a visible site navigation to article pages and repair the primary menu.
-menu_item = '<li id="menu-item-articles" class="menu-item menu-item-type-custom menu-item-articles"><a href="/stati/" style=";--kubio-menu-item-depth:0">Статьи</a></li>'
-article_slugs = {url.strip("/").split("/")[-1] for _, _, url in articles}
+menu_items = (
+    '<li id="menu-item-home" class="menu-item menu-item-type-custom"><a href="/" style=";--kubio-menu-item-depth:0">Главная</a></li>'
+    '<li id="menu-item-delivery" class="menu-item menu-item-type-custom"><a href="/dostavka_i_regiony/" style=";--kubio-menu-item-depth:0">Доставка и регионы</a></li>'
+    '<li id="menu-item-articles" class="menu-item menu-item-type-custom menu-item-articles"><a href="/stati/" style=";--kubio-menu-item-depth:0">Статьи</a></li>'
+    '<li id="menu-item-contacts" class="menu-item menu-item-type-custom"><a href="/kontakty/" style=";--kubio-menu-item-depth:0">Контакты</a></li>'
+)
 updated_count = 0
 for page in site.rglob("*.html"):
     if page == hub_dir / "index.html":
@@ -88,25 +92,13 @@ for page in site.rglob("*.html"):
         continue
     original = data
 
-    # On pages that have the original WordPress primary menu, keep exactly one
-    # Articles item and place it immediately before Contacts.
+    # Rebuild only the primary menu so old relative/absolute Articles links cannot accumulate.
     def repair_menu(match):
-        content = match.group(0)
-        content = re.sub(
-            r"<li\b[^>]*>(?:(?!</li>).)*?<a\b[^>]*href=[\"'](?:https?://[^/]+)?/?stati/(?:index\.html)?(?:[?#][^\"']*)?[\"'][^>]*>(?:(?!</a>).)*?</a>(?:(?!</li>).)*?</li>",
-            "",
-            content, count=0, flags=re.I | re.S
-        )
-        contact = re.search(
-            r"<li\b[^>]*>(?:(?!</li>).)*?<a\b[^>]*href=[\"'](?:https?://[^/]+)?/(?:kontakty|contacts)/?(?:[?#][^\"']*)?[\"'][^>]*>(?:(?!</a>).)*?</a>(?:(?!</li>).)*?</li>",
-            content, flags=re.I | re.S
-        )
-        if contact:
-            return content[:contact.start()] + menu_item + content[contact.start():]
-        return content.replace("</ul>", menu_item + "</ul>", 1)
+        opening = re.match(r"<ul\\b[^>]*>", match.group(0), flags=re.I).group(0)
+        return opening + menu_items + "</ul>"
 
     data = re.sub(
-        r"<ul\b[^>]*id=[\"']menu-primary-menu[\"'][^>]*>.*?</ul>",
+        r"<ul\\b[^>]*id=[\\\"']menu-primary-menu[\\\"'][^>]*>.*?</ul>",
         repair_menu, data, flags=re.I | re.S
     )
     if data != original:

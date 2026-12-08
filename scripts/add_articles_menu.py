@@ -99,7 +99,7 @@ for page in site.rglob("*.html"):
     if article_url:
         canonical_url = "https://ipkorotkov.ru" + article_url
         data, _ = re.subn(
-            r'<link\\b(?=[^>]*\\brel=["\\']canonical["\\'])[^>]*>',
+            r'<link\b(?=[^>]*\brel=["\']canonical["\'])[^>]*>',
             lambda _: f'<link rel="canonical" href="{canonical_url}" />',
             data, count=1, flags=re.I | re.S
         )
@@ -128,7 +128,7 @@ for alias_slug, target_slug in legacy_aliases.items():
     if not alias_dir.is_dir():
         continue
     target_url = f"https://ipkorotkov.ru/{target_slug}/"
-    redirect = f\'''<!doctype html>
+    redirect = f'''<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Страница перенесена</title><link rel="canonical" href="{target_url}">
 <meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url={target_url}">
@@ -141,7 +141,7 @@ if sitemap.exists():
     sitemap_text = sitemap.read_text(encoding="utf-8")
     for alias_slug in legacy_aliases:
         sitemap_text = re.sub(
-            r"<url>(?:(?!</url>).)*" + re.escape(alias_slug) + r"(?:(?!</url>).)*</url>\\s*",
+            r"<url>(?:(?!</url>).)*" + re.escape(alias_slug) + r"(?:(?!</url>).)*</url>\s*",
             "", sitemap_text, flags=re.I | re.S
         )
     sitemap.write_text(sitemap_text, encoding="utf-8")

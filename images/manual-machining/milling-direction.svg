@@ -50,8 +50,8 @@
  <text x="245" y="530" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#18324b">Стружка: от максимума к 0</text>
  <path d="M110 560H380" stroke="#e58a2b" stroke-width="7" stroke-linecap="round"/>
  <path d="M110 548V572M380 548V572" stroke="#e58a2b" stroke-width="4"/>
- <text x="110" y="600" font-family="Arial,sans-serif" font-size="18" fill="#9a5414">max</text>
- <text x="380" y="600" text-anchor="end" font-family="Arial,sans-serif" font-size="18" fill="#9a5414">0</text>
+ <text x="110" y="600" font-family="Arial,sans-serif" font-size="18" fill="#9a5414">0</text>
+ <text x="380" y="600" text-anchor="end" font-family="Arial,sans-serif" font-size="18" fill="#9a5414">max</text>
 </g>
 <text x="60" y="675" font-family="Arial,sans-serif" font-size="18" fill="#526a80">Схема условная. На ручном станке попутное фрезерование требует оценки люфта, жёсткости и конструкции привода стола.</text>
 </svg>

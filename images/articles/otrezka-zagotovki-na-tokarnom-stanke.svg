@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="t d">
+<title id="t">Отрезка заготовки на токарном станке</title><desc id="d">Техническая схема токарной отрезки: заготовка в патроне, отрезной резец, направление подачи и зона отделяемой детали.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#f8fafc"/><stop offset="1" stop-color="#e8eef5"/></linearGradient><linearGradient id="steel"><stop stop-color="#9aa9b8"/><stop offset=".45" stop-color="#e4ebf1"/><stop offset="1" stop-color="#8798aa"/></linearGradient></defs>
+<rect width="1200" height="675" fill="url(#bg)"/><rect x="58" y="58" width="1084" height="559" rx="24" fill="#fff" stroke="#d7e0e9" stroke-width="3"/>
+<text x="100" y="132" font-family="Arial,sans-serif" font-size="38" font-weight="700" fill="#20344c">Отрезка заготовки на токарном станке</text>
+<text x="100" y="174" font-family="Arial,sans-serif" font-size="22" fill="#607286">Схема расположения инструмента и отделяемой части</text>
+<!-- spindle and chuck -->
+<rect x="105" y="290" width="170" height="130" rx="12" fill="#34495e"/><path d="M275 310 L330 330 L330 380 L275 400Z" fill="#60758a"/><path d="M270 300 L310 275 L340 295 L330 330 L290 320Z" fill="#8798aa"/><path d="M270 410 L310 435 L340 415 L330 380 L290 390Z" fill="#8798aa"/>
+<!-- workpiece -->
+<rect x="330" y="325" width="625" height="60" rx="8" fill="url(#steel)" stroke="#667b8f" stroke-width="3"/><ellipse cx="955" cy="355" rx="18" ry="30" fill="#dbe4ec" stroke="#667b8f" stroke-width="3"/>
+<!-- cutoff tool -->
+<path d="M700 465 L780 465 L780 405 L750 405 L750 365 L730 365 L730 405 L700 405Z" fill="#536b82" stroke="#20344c" stroke-width="4"/><path d="M724 365 L736 365 L730 348Z" fill="#d98b36"/><path d="M730 348 L730 300" stroke="#c47a28" stroke-width="5" stroke-dasharray="9 8"/>
+<!-- feed arrow -->
+<path d="M835 505 L835 410" stroke="#2878df" stroke-width="7" stroke-linecap="round"/><path d="M817 430 L835 405 L853 430" fill="none" stroke="#2878df" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="865" y="466" font-family="Arial,sans-serif" font-size="24" fill="#2878df">Подача</text>
+<path d="M752 340 L860 245" stroke="#d98b36" stroke-width="3"/><text x="870" y="238" font-family="Arial,sans-serif" font-size="22" fill="#8a551d">Отрезной резец</text>
+<path d="M960 386 L1020 450" stroke="#64788c" stroke-width="3"/><text x="880" y="490" font-family="Arial,sans-serif" font-size="20" fill="#52677b">Отделяемая часть</text>
+<path d="M185 435 L185 500 L320 500" stroke="#52677b" stroke-width="3" fill="none"/><text x="330" y="508" font-family="Arial,sans-serif" font-size="20" fill="#52677b">Патрон и закрепление</text>
+<rect x="100" y="545" width="1000" height="42" rx="8" fill="#edf3f8"/><text x="120" y="573" font-family="Arial,sans-serif" font-size="18" fill="#42586e">Схема условная. Геометрию, вылет и режим выбирают по станку, материалу и системе инструмента.</text>
+</svg>

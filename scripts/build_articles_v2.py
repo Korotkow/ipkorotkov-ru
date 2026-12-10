@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Rebuild the 16 queued articles in the minimal article design.
+
+Design reference: the article published 2026-12-10 (ustanovka-zagotovki-v-tokarnom-patrone):
+light head, top bar, breadcrumbs, lead, SVG cover, semantic body, cross-links, footer.
+
+Usage (from a checkout of main):
+    python3 scripts/build_articles_v2.py --target ../site
+
+where ../site is a checkout of the gh-pages branch. Pages are written as
+<slug>/index.html, overwriting the current Kubio-rendered pages.
+SVG covers are detected in <target>/images/articles/<slug>.svg.
+"""
+import argparse
+import html
+import json
+import re
+from pathlib import Path
+
+BASE = "https://ipkorotkov.ru/"
+
+CSS = """*{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#263445;font:16px/1.72 Arial,sans-serif}
+.top{background:#172231;color:#fff;padding:16px 22px}.top-inner{max-width:1060px;margin:auto;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.top a{color:#f0b45d;text-decoration:none}.brand{font-weight:700}
+main{max-width:900px;margin:0 auto;padding:38px 22px 70px}.crumbs{font-size:14px;color:#687789;margin-bottom:20px}.crumbs a{color:#286bb2;text-decoration:none}
+h1{font-size:clamp(30px,5vw,43px);line-height:1.2;color:#1b2b40;margin:12px 0 18px}h2{font-size:26px;line-height:1.3;color:#1b2b40;margin:36px 0 12px}h3{font-size:20px;color:#263b53;margin:24px 0 8px}
+.lead{font-size:19px;color:#536477}.cover{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #dfe6ee;margin:26px 0 30px;background:#f3f6fa}
+p{margin:12px 0}ul,ol{padding-left:25px}li{margin:7px 0}a{color:#205f9d}.note{background:#edf3f8;border-left:4px solid #6686a6;padding:14px 18px;margin:20px 0;border-radius:5px}
+table{width:100%;border-collapse:collapse;margin:18px 0;background:#fff}th,td{border:1px solid #dce3eb;padding:11px;text-align:left;vertical-align:top}th{background:#edf2f7;color:#20344c}
+footer{border-top:1px solid #dce3eb;margin-top:45px;padding-top:20px;color:#687789;font-size:14px}
+@media(max-width:600px){main{padding:28px 16px 50px}table{font-size:14px}th,td{padding:8px}}"""
+
+TOP = ('<div class="top"><div class="top-inner"><div class="brand">'
+       'Металлообработка · ИП Коротков С.В.'
+       '</div><div><a href="/uslugi/">Услуги</a> · <a href="/stati/">Статьи</a> · '
+       '<a href="/kontakty/">Контакты</a></div></div></div>')
+
+FOOTER = ('<footer><a href="/stati/">Все статьи о металлообработке</a> · '
+          '<a href="/uslugi/">Услуги</a> · '
+          '<a href="/kontakty/">Контакты</a></footer>')
+
+SERVICE = {
+    "tokarnye-raboty-na-zakaz": "токарные работы на заказ",
+    "tokarno-frezernye-raboty": "токарно-фрезерные работы",
+    "izgotovlenie-detali-po-chertezham": "изготовление деталей по чертежам",
+}
+
+SHORT = {
+    "narezanie-rezby-na-tokarnom-stanke": "Нарезание резьбы на токарном станке",
+    "izgotovlenie-shponochnyh-pazov": "Изготовление шпоночных пазов",
+    "rastochka-otverstij-na-stanke": "Расточка отверстий",
+    "sverlenie-glubokih-otverstij-v-metalle": "Сверление глубоких отверстий",
+    "obrabotka-nerzhaveyushchej-stali-na-tokarnom-stanke": "Обработка нержавеющей стали",
+    "tokarnaya-obrabotka-alyuminiya": "Токарная обработка алюминия",
+    "obrabotka-latuni-i-bronzy": "Обработка латуни и бронзы",
+    "pripuski-na-mehanicheskuyu-obrabotku": "Припуски на механическую обработку",
+    "posadki-valov-i-otverstij": "Посадки валов и отверстий",
+    "izgotovlenie-detali-po-obraztsu-bez-chertezha": "Изготовление детали по образцу",
+    "obrabotka-svarnyh-konstruktsij": "Обработка сварных конструкций",
+    "kontrol-razmerov-tokarnyh-i-frezernyh-detalej": "Контроль размеров деталей",
+    "izgotovlenie-partii-detalej-na-zakaz": "Изготовление партии деталей",
+    "vybor-zagotovki-dlya-tokarnoj-detali": "Выбор заготовки для токарной детали",
+    "materialy-dlya-tokarnyh-rabot": "Материалы для токарных работ",
+    "sroki-i-tochnost-tokarnoy-obrabotki": "Сроки и точность токарной обработки",
+}
+
+RELATED = {
+    "narezanie-rezby-na-tokarnom-stanke": ["izgotovlenie-shponochnyh-pazov", "kontrol-razmerov-tokarnyh-i-frezernyh-detalej", "tokarnye-raboty-na-zakaz"],
+    "izgotovlenie-shponochnyh-pazov": ["rastochka-otverstij-na-stanke", "kontrol-razmerov-tokarnyh-i-frezernyh-detalej", "tokarnye-raboty-na-zakaz"],
+    "rastochka-otverstij-na-stanke": ["sverlenie-glubokih-otverstij-v-metalle", "izgotovlenie-shponochnyh-pazov", "kontrol-razmerov-tokarnyh-i-frezernyh-detalej"],
+    "sverlenie-glubokih-otverstij-v-metalle": ["rastochka-otverstij-na-stanke", "kontrol-razmerov-tokarnyh-i-frezernyh-detalej", "tokarnye-raboty-na-zakaz"],
+    "obrabotka-nerzhaveyushchej-stali-na-tokarnom-stanke": ["tokarnaya-obrabotka-alyuminiya", "obrabotka-latuni-i-bronzy", "materialy-dlya-tokarnyh-rabot"],
+    "tokarnaya-obrabotka-alyuminiya": ["obrabotka-nerzhaveyushchej-stali-na-tokarnom-stanke", "obrabotka-latuni-i-bronzy", "materialy-dlya-tokarnyh-rabot"],
+    "obrabotka-latuni-i-bronzy": ["tokarnaya-obrabotka-alyuminiya", "obrabotka-nerzhaveyushchej-stali-na-tokarnom-stanke", "materialy-dlya-tokarnyh-rabot"],
+    "pripuski-na-mehanicheskuyu-obrabotku": ["vybor-zagotovki-dlya-tokarnoj-detali", "posadki-valov-i-otverstij", "kontrol-razmerov-tokarnyh-i-frezernyh-detalej"],
+    "posadki-valov-i-otverstij": ["pripuski-na-mehanicheskuyu-obrabotku", "kontrol-razmerov-tokarnyh-i-frezernyh-detalej", "izgotovlenie-detali-po-chertezham"],
+    "izgotovlenie-detali-po-obraztsu-bez-chertezha": ["izgotovlenie-detali-po-chertezham", "kontrol-razmerov-tokarnyh-i-frezernyh-detalej", "tokarnye-raboty-na-zakaz"],
+    "obrabotka-svarnyh-konstruktsij": ["tokarno-frezernye-raboty", "kontrol-razmerov-tokarnyh-i-frezernyh-detalej", "tokarnye-raboty-na-zakaz"],
+    "kontrol-razmerov-tokarnyh-i-frezernyh-detalej": ["posadki-valov-i-otverstij", "pripuski-na-mehanicheskuyu-obrabotku", "tokarno-frezernye-raboty"],
+    "izgotovlenie-partii-detalej-na-zakaz": ["sroki-i-tochnost-tokarnoy-obrabotki", "vybor-zagotovki-dlya-tokarnoj-detali", "tokarnye-raboty-na-zakaz"],
+    "vybor-zagotovki-dlya-tokarnoj-detali": ["pripuski-na-mehanicheskuyu-obrabotku", "materialy-dlya-tokarnyh-rabot", "izgotovlenie-partii-detalej-na-zakaz"],
+    "materialy-dlya-tokarnyh-rabot": ["obrabotka-nerzhaveyushchej-stali-na-tokarnom-stanke", "tokarnaya-obrabotka-alyuminiya", "obrabotka-latuni-i-bronzy"],
+    "sroki-i-tochnost-tokarnoy-obrabotki": ["izgotovlenie-partii-detalej-na-zakaz", "kontrol-razmerov-tokarnyh-i-frezernyh-detalej", "tokarnye-raboty-na-zakaz"],
+}
+
+
+def build_page(item, body, has_svg):
+    slug, title, desc = item["slug"], item["title"], item["description"]
+    inner = body.strip()
+    m = re.match(r"^<article>(.*)</article>$", inner, flags=re.S)
+    if m:
+        inner = m.group(1).strip()
+    lead_m = re.match(r'(<p class="lead">.*?</p>)', inner, flags=re.S)
+    if lead_m:
+        lead, rest = lead_m.group(1), inner[lead_m.end():].strip()
+    else:
+        lead, rest = '<p class="lead">' + html.escape(desc) + "</p>", inner
+    if re.search(r"<h1\b", rest, flags=re.I):
+        raise SystemExit("body already contains h1: " + slug)
+
+    img = ""
+    og_img = ""
+    jsonld_img = ""
+    if has_svg:
+        img = ('\n<img class="cover" src="/images/articles/' + slug + '.svg" alt="'
+               + html.escape(title, quote=True) + '">')
+        og_img = '\n<meta property="og:image" content="' + BASE + 'images/articles/' + slug + '.svg">'
+        jsonld_img = '"image":"' + BASE + 'images/articles/' + slug + '.svg",'
+
+    title_json = json.dumps(title, ensure_ascii=False)
+    desc_json = json.dumps(desc, ensure_ascii=False)
+    jsonld = ('{"@context":"https://schema.org","@type":"Article","headline":' + title_json
+              + ',"description":' + desc_json + "," + jsonld_img
+              + '"mainEntityOfPage":"' + BASE + slug + '/",'
+              + '"author":{"@type":"Organization","name":"ИП Коротков С.В."},'
+              + '"publisher":{"@type":"Organization","name":"ИП Коротков С.В."}}')
+
+    et = html.escape(title, quote=True)
+    ed = html.escape(desc, quote=True)
+    rel_sources = [s for s in RELATED[slug] if s != "tokarnye-raboty-na-zakaz"]
+    rel_links = ", ".join(
+        '<a href="/' + s + '/">' + html.escape(SERVICE.get(s) or SHORT[s], quote=True) + "</a>"
+        for s in rel_sources)
+    rel = ('\n\n<h2>Что дальше</h2>\n'
+           '<p>Подробнее об услуге: '
+           '<a href="/tokarnye-raboty-na-zakaz/">токарные работы на заказ</a>. '
+           'Также по теме: ' + rel_links + '.</p>')
+
+    page = ("<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
+            "<title>" + et + "</title>\n"
+            "<meta name=\"description\" content=\"" + ed + "\">\n"
+            "<meta name=\"robots\" content=\"index,follow\">\n"
+            "<link rel=\"canonical\" href=\"" + BASE + slug + "/\">\n"
+            "<meta property=\"og:type\" content=\"article\">\n"
+            "<meta property=\"og:title\" content=\"" + et + "\">\n"
+            "<meta property=\"og:description\" content=\"" + ed + "\">\n"
+            "<meta property=\"og:url\" content=\"" + BASE + slug + "/\">\n"
+            + og_img + "\n"
+            "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
+            "<script type=\"application/ld+json\">\n" + jsonld + "\n</script>\n"
+            "<style>\n" + CSS + "\n</style>\n</head>\n<body>\n"
+            + TOP + "\n<main>\n"
+            + '<div class="crumbs"><a href="/">Главная</a> / '
+              '<a href="/stati/">Статьи</a> / '
+              + html.escape(SHORT[slug]) + "</div>\n"
+            + "<h1>" + et + "</h1>\n"
+            + lead + img + "\n"
+            + rest + rel + "\n\n" + FOOTER + "\n</main>\n</body>\n</html>\n")
+    return page
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--source", default=".")
+    ap.add_argument("--target", default=".")
+    args = ap.parse_args()
+    src = Path(args.source)
+    site = Path(args.target)
+    items = json.loads((src / "scripts/new_articles.json").read_text(encoding="utf-8"))
+    total = 0
+    for item in items:
+        body = (src / "scripts/articles" / item["file"]).read_text(encoding="utf-8")
+        has_svg = (site / "images/articles" / (item["slug"] + ".svg")).exists()
+        page = build_page(item, body, has_svg)
+        out = site / item["slug"] / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(page, encoding="utf-8")
+        total += out.stat().st_size
+        print("%52s %6d bytes svg=%s" % (item["slug"], out.stat().st_size, has_svg))
+    print("total", total)
+
+
+if __name__ == "__main__":
+    main()

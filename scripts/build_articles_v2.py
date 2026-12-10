@@ -26,7 +26,7 @@ h1{font-size:clamp(30px,5vw,43px);line-height:1.2;color:#1b2b40;margin:12px 0 18
 .lead{font-size:19px;color:#536477}.cover{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #dfe6ee;margin:26px 0 30px;background:#f3f6fa}
 p{margin:12px 0}ul,ol{padding-left:25px}li{margin:7px 0}a{color:#205f9d}.note{background:#edf3f8;border-left:4px solid #6686a6;padding:14px 18px;margin:20px 0;border-radius:5px}
 table{width:100%;border-collapse:collapse;margin:18px 0;background:#fff}th,td{border:1px solid #dce3eb;padding:11px;text-align:left;vertical-align:top}th{background:#edf2f7;color:#20344c}
-footer{border-top:1px solid #dce3eb;margin-top:45px;padding-top:20px;color:#687789;font-size:14px}
+footer{border-top:1px solid #dce3eb;margin-top:45px;padding-top:20px;color:#687789;font-size:14px}.foot-links{margin-bottom:8px}footer a{color:#205f9d;text-decoration:none}.foot-note{margin-top:8px}
 @media(max-width:600px){main{padding:28px 16px 50px}table{font-size:14px}th,td{padding:8px}}"""
 
 TOP = ('<div class="top"><div class="top-inner"><div class="brand">'
@@ -34,9 +34,17 @@ TOP = ('<div class="top"><div class="top-inner"><div class="brand">'
        '</div><div><a href="/uslugi/">Услуги</a> · <a href="/stati/">Статьи</a> · '
        '<a href="/kontakty/">Контакты</a></div></div></div>')
 
-FOOTER = ('<footer><a href="/stati/">Все статьи о металлообработке</a> · '
+FOOTER = ('<footer><div class="foot-links">'
+          '<a href="/">Главная</a> · '
           '<a href="/uslugi/">Услуги</a> · '
-          '<a href="/kontakty/">Контакты</a></footer>')
+          '<a href="/tokarnye-raboty-na-zakaz/">Токарные работы на заказ</a> · '
+          '<a href="/dostavka_i_regiony/">Доставка и регионы</a> · '
+          '<a href="/kontakty/">Контакты</a></div>'
+          '<div class="foot-note">Нужна деталь? Звоните '
+          '<a href="tel:+79051521638">+7-905-152-16-38</a> '
+          'или пишите в сообщения группы «Металлообработка в России».<br>'
+          '© 2026 Металлообработка. г. Нерехта, ул. Чернышевского, гаражный бокс 41. '
+          'Работаем по Москве и МО: доставка, самовывоз с ПВЗ СДЭК</div></footer>')
 
 SERVICE = {
     "tokarnye-raboty-na-zakaz": "токарные работы на заказ",

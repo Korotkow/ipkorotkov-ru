@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="t d">
+<title id="t">Трёхкулачковый и четырёхкулачковый патроны токарного станка</title>
+<desc id="d">Схематичное сравнение самоцентрирующего трёхкулачкового патрона и независимого четырёхкулачкового патрона с индикатором часового типа.</desc>
+<rect width="1200" height="650" rx="28" fill="#f3f6fa"/>
+<text x="600" y="58" font-family="Arial,sans-serif" font-size="32" font-weight="700" fill="#20344c" text-anchor="middle">Выбор патрона и проверка установки</text>
+<g transform="translate(300 310)">
+<circle r="190" fill="#dce4ec" stroke="#64758a" stroke-width="8"/><circle r="145" fill="#f8fafc" stroke="#8292a5" stroke-width="5"/><circle r="65" fill="#c6d1dc" stroke="#64758a" stroke-width="5"/>
+<g fill="#42566d" stroke="#20344c" stroke-width="4"><path d="M-32 -145 L32 -145 L25 -58 L-25 -58Z"/><path d="M-32 -145 L32 -145 L25 -58 L-25 -58Z" transform="rotate(120)"/><path d="M-32 -145 L32 -145 L25 -58 L-25 -58Z" transform="rotate(240)"/></g>
+<circle r="43" fill="#b9c8d6" stroke="#52677d" stroke-width="4"/>
+<text x="0" y="235" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#20344c">3 кулачка</text>
+<text x="0" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#52677d">перемещаются вместе</text>
+</g>
+<g transform="translate(880 310)">
+<circle r="190" fill="#dce4ec" stroke="#64758a" stroke-width="8"/><circle r="145" fill="#f8fafc" stroke="#8292a5" stroke-width="5"/><circle r="65" fill="#c6d1dc" stroke="#64758a" stroke-width="5"/>
+<g fill="#42566d" stroke="#20344c" stroke-width="4"><rect x="-32" y="-150" width="64" height="94"/><rect x="-32" y="-150" width="64" height="94" transform="rotate(90)"/><rect x="-32" y="-150" width="64" height="94" transform="rotate(180)"/><rect x="-32" y="-150" width="64" height="94" transform="rotate(270)"/></g>
+<rect x="-42" y="-38" width="84" height="76" rx="8" fill="#aebdcb" stroke="#52677d" stroke-width="4"/>
+<path d="M80 -170 L145 -225 L183 -225" fill="none" stroke="#bd6f20" stroke-width="9" stroke-linecap="round"/>
+<circle cx="185" cy="-225" r="20" fill="#fff" stroke="#bd6f20" stroke-width="7"/>
+<text x="0" y="235" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#20344c">4 кулачка</text>
+<text x="0" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#52677d">каждый регулируется отдельно</text>
+</g>
+<text x="600" y="610" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" fill="#52677d">Схема условная. Фактическая конструкция зависит от модели патрона.</text>
+</svg>

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """v31: центрирование СДЭК-абзаца на ПК.
 
-Абзац «Телефон горячей линии СДЭК...» имеет max-width 840px, но сам блок
-прижат к левому краю (боковые поля 0), поэтому на широких экранах он
-выглядит прижатым влево. Заменяем боковые поля на auto — блок встаёт
-по центру на любой ширине экрана. Идемпотентно: OLD после замены не встречается.
+Абзац «Телефон горячей линии СДЭК...» прижат к левому краю (боковые поля 0).
+На dostavka_i_regiony блок ограничен правилом .entry-content:not(.wc-tab) > *
+{max-width:840px}, на kontakty этого правила нет — поэтому auto-поля там дают 0.
+Решение: margin auto И max-width:840px прямо в инлайне абзаца — центрирование
+не зависит от внешнего CSS. Идемпотентно: OLD/OLD_B после замены не встречаются.
 """
 import glob, os, sys
 
 OLD = "margin:16px 0 10px;text-align:center;font-family:Mulish,Helvetica,Arial,sans-serif;"
-NEW = "margin:16px auto 10px;text-align:center;font-family:Mulish,Helvetica,Arial,sans-serif;"
+OLD_B = "margin:16px auto 10px;text-align:center;font-family:Mulish,Helvetica,Arial,sans-serif;"
+NEW = "margin:16px auto 10px;max-width:840px;text-align:center;font-family:Mulish,Helvetica,Arial,sans-serif;"
 
 
 def main(site):
@@ -27,10 +29,10 @@ def main(site):
                 text = f.read()
         except Exception:
             continue
-        n = text.count(OLD)
+        n = text.count(OLD) + text.count(OLD_B)
         if not n:
             continue
-        text = text.replace(OLD, NEW)
+        text = text.replace(OLD, NEW).replace(OLD_B, NEW)
         with open(path, "w", encoding="utf-8") as f:
             f.write(text)
         total += n

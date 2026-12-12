@@ -15,6 +15,8 @@ import argparse
 import html
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 BASE = "https://ipkorotkov.ru/"
@@ -176,6 +178,13 @@ def main():
         total += out.stat().st_size
         print("%52s %6d bytes svg=%s" % (item["slug"], out.stat().st_size, has_svg))
     print("total", total)
+
+    # v31: center the CDEK phone note paragraph (max-width 840px block was left-aligned).
+    fixer = src / "scripts" / "center_fix.py"
+    if fixer.exists():
+        fx = subprocess.run([sys.executable, "scripts/center_fix.py", args.target], cwd=str(src))
+        if fx.returncode:
+            raise SystemExit("center_fix failed: %d" % fx.returncode)
 
 
 if __name__ == "__main__":

@@ -367,7 +367,16 @@ var ForminatorFront = {"ajaxUrl":"https://ipkorotkov.ru/wp-admin/admin-ajax.php"
   </div>
   <button class="cf-submit" type="submit">Отправить обращение</button>
   <p class="cf-privacy">Контактные данные используются только для ответа на ваш запрос.</p>
-</form></div></div></div></div></div></div></div></div></div>
+</form>
+<style>
+.contact-form-modern .cf-ok{padding:6px 0 2px}
+.contact-form-modern .cf-ok h3{margin:0 0 10px;font-size:clamp(22px,3vw,28px);line-height:1.25;font-weight:700;color:#17283b}
+.contact-form-modern .cf-ok p{margin:0;color:#667487;font-size:15px;line-height:1.6}
+</style>
+<script data-cfajax="v34">
+(function(){function init(){var f=document.querySelector('form.contact-form-modern');if(!f||f.getAttribute('data-ajax-on'))return;f.setAttribute('data-ajax-on','1');f.addEventListener('submit',function(e){if(f.getAttribute('data-native'))return;e.preventDefault();var btn=f.querySelector('.cf-submit');var txt=btn?btn.innerHTML:'';if(btn){btn.disabled=true;btn.innerHTML='Отправляем… это занимает до минуты';}var fl=f.querySelector('input[type=file]');if(fl&&fl.files&&fl.files.length>0){f.setAttribute('data-native','1');f.submit();return;}var payload={};var fd=new FormData(f);fd.forEach(function(v,k){if(typeof v==='string')payload[k]=v;});var ctl=('AbortController' in window)?new AbortController():null;var timer=ctl?setTimeout(function(){ctl.abort();},95000):null;fetch('https://formsubmit.co/ajax/tochka_rosta24@list.ru',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)}).then(function(r){try{return r.json();}catch(err){return {};}}).then(function(d){if(timer)clearTimeout(timer);var ok=d&&(d.success==='true'||d.success===true);if(ok){while(f.firstChild)f.removeChild(f.firstChild);var box=document.createElement('div');box.className='cf-ok';box.innerHTML='<h3>Заявка получена</h3><p>Спасибо! Мы свяжемся с вами по указанным контактам.</p>';f.appendChild(box);}else{if(btn){btn.disabled=false;btn.innerHTML=txt;}f.setAttribute('data-native','1');f.submit();}}).catch(function(){if(timer)clearTimeout(timer);if(btn){btn.disabled=false;btn.innerHTML=txt;}f.setAttribute('data-native','1');f.submit();});});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}})();
+</script>
+</div></div></div></div></div></div></div></div></div>
 
 <div class="wp-block wp-block-kubio-shortcode  position-relative wp-block-kubio-shortcode__outer style-sIrq_CJF5-outer style-local-168-outer" data-kubio="kubio/shortcode"><section class="metal-seo-delivery">
   <style>

@@ -47,25 +47,35 @@ STYLE2 = ('<style id="unified-top-nav">\n'
           '@media(max-width:640px){.site-nav-inner{justify-content:flex-start;padding:10px 16px;gap:7px 17px}.site-nav a{font-size:14px}}\n'
           '</style>')
 
+# v2.2: the parallel "services" publish scripts inject a second top nav
+# (article-site-nav: brand + 4 links) on top of the unified bar. Drop both the
+# block and its dead stylesheet everywhere it is still present.
+ARTICLE_NAV_RE = re.compile(r'[ \t]*<nav class="article-site-nav".*?</nav>\s*', flags=re.S)
+ARTICLE_NAV_STYLE_RE = re.compile(r'[ \t]*<style id="article-site-navigation">.*?</style>\s*', flags=re.S)
+
 def patch(path: Path) -> bool:
     try:
         data = path.read_text(encoding="utf-8")
     except (OSError, UnicodeError):
         return False
 
+    original = data
+
+    # v2.2: drop the legacy article-site-nav block and its stylesheet before
+    # any other handling, on every page.
+    article_nav_removed = bool(ARTICLE_NAV_RE.search(data) or ARTICLE_NAV_STYLE_RE.search(data))
+    if article_nav_removed:
+        data = ARTICLE_NAV_RE.sub("", data)
+        data = ARTICLE_NAV_STYLE_RE.sub("", data)
+
     # v2: replace the legacy generated-article header and the dark mini-template
     # header with the same unified top bar (before the Kubio handling below).
     # Breadcrumbs ("Главная / Статьи / ...") duplicate the top menu, so they are
     # removed together with the legacy header swap.
     crumbs_re = re.compile(r'<div class="crumbs">.*?</div>\s*', flags=re.S)
-    if 'id="unified-top-nav"' in data:
-        if crumbs_re.search(data):
-            data = crumbs_re.sub("", data, count=1)
-            path.write_text(data, encoding="utf-8")
-            print("breadcrumbs removed:", path)
-            return True
-        return False
-    if ('<header class="top">' in data) or ('<div class="top">' in data):
+    if ('id="unified-top-nav"' in data) and crumbs_re.search(data):
+        data = crumbs_re.sub("", data, count=1)
+    elif ('<header class="top">' in data) or ('<div class="top">' in data):
         hm = re.search(r'<header class="top">.*?</header>', data, flags=re.S)
         if not hm:
             hm = re.search(r'<div class="top">.*?</div></div></div>', data, flags=re.S)
@@ -77,35 +87,28 @@ def patch(path: Path) -> bool:
                 data = data.replace("</head>", STYLE2 + "\n</head>", 1)
             else:
                 data = STYLE2 + "\n" + data
-            path.write_text(data, encoding="utf-8")
-            print("unified header (v2):", path)
-            return True
 
     # Generated minimal-design articles already use their own unified nav.
-    if 'class="site-nav"' in data:
-        return False
-    if "kubio-dropdown-menu" not in data and "kubio-accordion-menu" not in data:
-        return False
-    original = data
-
-    if 'id="static-unified-navigation"' not in data:
-        if "</head>" in data:
-            data = data.replace("</head>", STYLE + "\n</head>", 1)
+    elif ('class="site-nav"' not in data) and (
+        "kubio-dropdown-menu" in data or "kubio-accordion-menu" in data
+    ):
+        if 'id="static-unified-navigation"' not in data:
+            if "</head>" in data:
+                data = data.replace("</head>", STYLE + "\n</head>", 1)
+            else:
+                data = STYLE + "\n" + data
+        if "<body" in data:
+            data, n = re.subn(r"(<body\b[^>]*>)", r"\1\n" + NAV, data, count=1, flags=re.I)
+            if not n:
+                print("WARNING: body tag not found:", path)
+                return False
         else:
-            data = STYLE + "\n" + data
-
-    if "<body" in data:
-        data, n = re.subn(r"(<body\b[^>]*>)", r"\1\n" + NAV, data, count=1, flags=re.I)
-        if not n:
             print("WARNING: body tag not found:", path)
             return False
-    else:
-        print("WARNING: body tag not found:", path)
-        return False
 
     if data != original:
         path.write_text(data, encoding="utf-8")
-        print("unified navigation:", path)
+        print(("article nav removed" if article_nav_removed else "patched"), ":", path)
         return True
     return False
 

@@ -14,11 +14,13 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:#2b2f36; background:#f6f7f9; line-height:1.6; }
-  .top { background:#161b22; color:#fff; padding:18px 20px; }
-  .top-inner { max-width:1080px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
-  .top a { color:#e8a13d; text-decoration:none; font-weight:600; }
-  .top .brand { color:#fff; font-weight:700; font-size:17px; }
-  .top .brand span { color:#e8a13d; }
+  .top { background:#fff; color:#263445; padding:14px 22px; border-bottom:1px solid #dfe5ec; }
+  .top-inner { max-width:1120px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px 24px; }
+  .top .brand { color:#263445; font-weight:700; font-size:17px; white-space:nowrap; }
+  .top .site-nav { display:flex; align-items:center; flex-wrap:wrap; gap:8px 22px; }
+  .top .site-nav a { color:#205f9d; text-decoration:none; font-weight:600; font-size:15px; }
+  .top .site-nav a:hover,.top .site-nav a:focus { text-decoration:underline; color:#173f68; }
+  @media(max-width:640px){ .top-inner{justify-content:flex-start;gap:10px 18px}.top .site-nav{gap:7px 16px}.top .site-nav a{font-size:14px} }
   header.hero { background:linear-gradient(135deg,#1c2330 0%,#2c3949 60%,#3b4a5c 100%); color:#fff; padding:56px 20px 48px; }
   .hero-inner { max-width:1080px; margin:0 auto; }
   .hero h1 { font-size:34px; line-height:1.25; margin-bottom:14px; }
@@ -52,10 +54,16 @@
 </style>
 </head>
 <body>
-<div class="top"><div class="top-inner">
-  <div class="brand">Металло<span>обработка</span> · ИП Коротков С.В.</div>
-  <div><a href="tel:+79051521638">+7-905-152-16-38</a> · <a href="../kontakty/index.html">Контакты</a></div>
-</div></div>
+<header class="top"><div class="top-inner">
+  <div class="brand">Металлообработка · ИП Коротков С.В.</div>
+  <nav class="site-nav" aria-label="Основная навигация">
+    <a href="/">Главная</a>
+    <a href="/uslugi/">Услуги</a>
+    <a href="/dostavka_i_regiony/">Доставка и регионы</a>
+    <a href="/kontakty/">Контакты</a>
+    <a href="/stati/">Статьи</a>
+  </nav>
+</div></header>
 
 <header class="hero"><div class="hero-inner">
   <h1>Услуги токарной и фрезерной обработки на заказ</h1>

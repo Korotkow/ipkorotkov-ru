@@ -49,7 +49,7 @@ def patch(path: Path) -> bool:
 
     if "<body" in data:
         import re
-        data, n = re.subn(r"(<body\\b[^>]*>)", r"\\1\n" + NAV, data, count=1, flags=re.I)
+        data, n = re.subn(r"(<body\b[^>]*>)", r"\1\n" + NAV, data, count=1, flags=re.I)
         if not n:
             print("WARNING: body tag not found:", path)
             return False

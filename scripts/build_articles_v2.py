@@ -221,6 +221,14 @@ def main():
             if q.returncode:
                 raise SystemExit("unify_navigation_v1 (%s) failed: %d" % (tgt, q.returncode))
 
+    # WP detox v1: strip WordPress blocks, head junk, dead scripts and tracking (idempotent).
+    detox = src / "scripts" / "wp_detox_v1.py"
+    if detox.exists():
+        for tgt in (args.target, "."):
+            d = subprocess.run([sys.executable, str(detox), tgt], cwd=str(src))
+            if d.returncode:
+                raise SystemExit("wp_detox_v1 (%s) failed: %d" % (tgt, d.returncode))
+
     # SEO fix v1.1 (sources copy): keep the main-branch copy of the page in sync
     # with the published version (title/H1/canonical), then commit and push main.
     if seo.exists():

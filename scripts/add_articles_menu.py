@@ -80,8 +80,8 @@ hub_dir.mkdir(parents=True, exist_ok=True)
 menu_items = (
     '<li id="menu-item-home" class="menu-item menu-item-type-custom"><a href="/" style=";--kubio-menu-item-depth:0">Главная</a></li>'
     '<li id="menu-item-delivery" class="menu-item menu-item-type-custom"><a href="/dostavka_i_regiony/" style=";--kubio-menu-item-depth:0">Доставка и регионы</a></li>'
-    '<li id="menu-item-articles" class="menu-item menu-item-type-custom menu-item-articles"><a href="/stati/" style=";--kubio-menu-item-depth:0">Статьи</a></li>'
     '<li id="menu-item-contacts" class="menu-item menu-item-type-custom"><a href="/kontakty/" style=";--kubio-menu-item-depth:0">Контакты</a></li>'
+    '<li id="menu-item-articles" class="menu-item menu-item-type-custom menu-item-articles"><a href="/stati/" style=";--kubio-menu-item-depth:0">Статьи</a></li>'
 )
 updated_count = 0
 for page in site.rglob("*.html"):

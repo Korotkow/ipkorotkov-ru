@@ -209,5 +209,16 @@ def main():
                 print("WARNING: push main failed: %d (rerun will retry)" % ph.returncode)
 
 
+    # Canonical fix v1: self-canonical for dostavka_i_regiony and kontakty,
+    # for both the published copy and the main-branch copy.
+    cf = src / "scripts" / "canonical_fix_v1.py"
+    if cf.exists():
+        for tgt in (args.target, "."):
+            r4 = subprocess.run([sys.executable, "scripts/canonical_fix_v1.py", tgt], cwd=str(src))
+            if r4.returncode:
+                raise SystemExit("canonical_fix_v1 (%s) failed: %d" % (tgt, r4.returncode))
+
+
+
 if __name__ == "__main__":
     main()

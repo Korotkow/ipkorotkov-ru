@@ -99,7 +99,20 @@ def main(root: str) -> int:
         page = base / slug / "index.html"
         if page.is_file() and patch_page(page, slug):
             changed += 1
-    print("site_quality_fix changed pages:", changed, "in", base)
+
+    # Apply the same navigation order to every page, including articles not
+    # included in the targeted H1 list and pages built in the minimal design.
+    menu_pages = 0
+    for page in base.rglob("*.html"):
+        try:
+            data = page.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        fixed, n = MENU_RE.subn(lambda m: m.group(2) + m.group(1), data, count=1)
+        if n and fixed != data:
+            page.write_text(fixed, encoding="utf-8")
+            menu_pages += 1
+    print("site_quality_fix changed pages:", changed, "menu pages:", menu_pages, "in", base)
     return 0
 
 if __name__ == "__main__":

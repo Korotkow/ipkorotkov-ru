@@ -33,8 +33,8 @@ footer{border-top:1px solid #dce3eb;margin-top:45px;padding-top:20px;color:#6877
 
 TOP = ('<div class="top"><div class="top-inner"><div class="brand">'
        'Металлообработка · ИП Коротков С.В.'
-       '</div><div><a href="/uslugi/">Услуги</a> · <a href="/stati/">Статьи</a> · '
-       '<a href="/kontakty/">Контакты</a></div></div></div>')
+       '</div><div><a href="/uslugi/">Услуги</a> · <a href="/kontakty/">Контакты</a> · '
+       '<a href="/stati/">Статьи</a></div></div></div>')
 
 FOOTER = ('<footer><div class="foot-links">'
           '<a href="/">Главная</a> · '

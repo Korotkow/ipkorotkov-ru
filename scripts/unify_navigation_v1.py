@@ -55,12 +55,24 @@ def patch(path: Path) -> bool:
 
     # v2: replace the legacy generated-article header and the dark mini-template
     # header with the same unified top bar (before the Kubio handling below).
-    if 'id="unified-top-nav"' not in data and ('<header class="top">' in data or '<div class="top">' in data):
+    # Breadcrumbs ("Главная / Статьи / ...") duplicate the top menu, so they are
+    # removed together with the legacy header swap.
+    crumbs_re = re.compile(r'<div class="crumbs">.*?</div>\s*', flags=re.S)
+    if 'id="unified-top-nav"' in data:
+        if crumbs_re.search(data):
+            data = crumbs_re.sub("", data, count=1)
+            path.write_text(data, encoding="utf-8")
+            print("breadcrumbs removed:", path)
+            return True
+        return False
+    if ('<header class="top">' in data) or ('<div class="top">' in data):
         hm = re.search(r'<header class="top">.*?</header>', data, flags=re.S)
         if not hm:
             hm = re.search(r'<div class="top">.*?</div></div></div>', data, flags=re.S)
         if hm:
             data = data[:hm.start()] + NAV2 + data[hm.end():]
+            if crumbs_re.search(data):
+                data = crumbs_re.sub("", data, count=1)
             if "</head>" in data:
                 data = data.replace("</head>", STYLE2 + "\n</head>", 1)
             else:

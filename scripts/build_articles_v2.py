@@ -193,22 +193,6 @@ def main():
         if r2.returncode:
             raise SystemExit("seo_fix_v1 failed: %d" % r2.returncode)
 
-    # SEO fix v1.1 (sources copy): keep the main-branch copy of the page in sync
-    # with the published version (title/H1/canonical), then commit and push main.
-    if seo.exists():
-        r3 = subprocess.run([sys.executable, "scripts/seo_fix_v1.py", "."], cwd=str(src))
-        if r3.returncode:
-            raise SystemExit("seo_fix_v1 (sources) failed: %d" % r3.returncode)
-        subprocess.run(["git", "config", "user.name", "Korotkow"], cwd=str(src), check=True)
-        subprocess.run(["git", "config", "user.email", "Korotkow@users.noreply.github.com"], cwd=str(src), check=True)
-        subprocess.run(["git", "add", "-A"], cwd=str(src), check=True)
-        cm = subprocess.run(["git", "commit", "-m", "SEO fix v1.1: sync tokarno-frezernye-raboty source copy (title/H1/canonical)"], cwd=str(src))
-        if cm.returncode == 0:
-            ph = subprocess.run(["git", "push", "origin", "main"], cwd=str(src))
-            if ph.returncode:
-                print("WARNING: push main failed: %d (rerun will retry)" % ph.returncode)
-
-
     # Canonical fix v1: self-canonical for dostavka_i_regiony and kontakty,
     # for both the published copy and the main-branch copy.
     cf = src / "scripts" / "canonical_fix_v1.py"
@@ -218,6 +202,20 @@ def main():
             if r4.returncode:
                 raise SystemExit("canonical_fix_v1 (%s) failed: %d" % (tgt, r4.returncode))
 
+    # SEO fix v1.1 (sources copy): keep the main-branch copy of the page in sync
+    # with the published version (title/H1/canonical), then commit and push main.
+    if seo.exists():
+        r3 = subprocess.run([sys.executable, "scripts/seo_fix_v1.py", "."], cwd=str(src))
+        if r3.returncode:
+            raise SystemExit("seo_fix_v1 (sources) failed: %d" % r3.returncode)
+        subprocess.run(["git", "config", "user.name", "Korotkow"], cwd=str(src), check=True)
+        subprocess.run(["git", "config", "user.email", "Korotkow@users.noreply.github.com"], cwd=str(src), check=True)
+        subprocess.run(["git", "add", "-A"], cwd=str(src), check=True)
+        cm = subprocess.run(["git", "commit", "-m", "SEO fixes: sync source copies of patched pages (title/H1/canonical)"], cwd=str(src))
+        if cm.returncode == 0:
+            ph = subprocess.run(["git", "push", "origin", "main"], cwd=str(src))
+            if ph.returncode:
+                print("WARNING: push main failed: %d (rerun will retry)" % ph.returncode)
 
 
 if __name__ == "__main__":

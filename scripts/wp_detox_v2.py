@@ -28,14 +28,14 @@ GUARD_SUBS = [
     "open", "show", "hide", "scroll", "wpcf7", "forminator", "intlTel", "masked",
 ]
 
-DEAD_CSS_LINK_RE = r'<link[^>]*href=[\\'"][^\\'"]*(?:forminator|intlTelInput)[^\\'"]*\\.css[^\\'"]*[\\'"][^>]*>\\s*'
+DEAD_CSS_LINK_RE = r'<link[^>]*href=[\\'\"][^\\'\"]*(?:forminator|intlTelInput)[^\\'\"]*\\.css[^\\'\"]*[\\'\"][^>]*>\\s*'
 
 def css_classes(css):
     return set(re.findall(r'\\.(-?[A-Za-z_][\\w-]*)', css))
 
 def html_classes(html):
     out = {}
-    for m in re.finditer(r'class=[\\'"]([^\\'"]+)[\\'"]', html):
+    for m in re.finditer(r'class=[\\'\"]([^\\'\"]+)[\\'\"]', html):
         for c in m.group(1).split():
             out[c] = out.get(c, 0) + 1
     return out
@@ -64,12 +64,12 @@ def page_detox(html, base):
     css_all = ""
     for body in re.findall(r'<style[^>]*>(.*?)</style>', html, flags=re.S):
         css_all += body
-    for m in re.finditer(r'<link\\b[^>]*href=[\\'"]([^\\'"]+\\.css[^\\'"]*)[\\'"][^>]*>', html):
+    for m in re.finditer(r'<link\\b[^>]*href=[\\'\"]([^\\'\"]+\\.css[^\\'\"]*)[\\'\"][^>]*>', html):
         css_all += read_local(base, m.group(1))
     js_all = ""
     for body in re.findall(r'<script\\b[^>]*>(.*?)</script>', html, flags=re.S):
         js_all += body
-    for m in re.finditer(r'<script\\b[^>]*src=[\\'"]([^\\'"]+)[\\'"][^>]*>', html):
+    for m in re.finditer(r'<script\\b[^>]*src=[\\'\"]([^\\'\"]+)[\\'\"][^>]*>', html):
         js_all += read_local(base, m.group(1))
 
     cssc = css_classes(css_all)
@@ -99,7 +99,7 @@ def page_detox(html, base):
                 if len(kept) == len(orig):
                     return m.group(0)
                 return 'class=' + quote + ' '.join(kept) + quote
-            return re.sub(r'class=([\\'"])([^\\'"]*)\\1', repl, chunk)
+            return re.sub(r'class=([\\'\"])([^\\'\"]*)\\1', repl, chunk)
 
         parts, pos = [], 0
         for (a, b) in ranges:

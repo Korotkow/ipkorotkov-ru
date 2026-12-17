@@ -186,6 +186,13 @@ def main():
         if fx.returncode:
             raise SystemExit("center_fix failed: %d" % fx.returncode)
 
+    # SEO fix v1: H1 + title for tokarno-frezernye-raboty (idempotent patcher).
+    seo = src / "scripts" / "seo_fix_v1.py"
+    if seo.exists():
+        r2 = subprocess.run([sys.executable, "scripts/seo_fix_v1.py", args.target], cwd=str(src))
+        if r2.returncode:
+            raise SystemExit("seo_fix_v1 failed: %d" % r2.returncode)
+
 
 if __name__ == "__main__":
     main()

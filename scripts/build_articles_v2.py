@@ -22,7 +22,7 @@ from pathlib import Path
 BASE = "https://ipkorotkov.ru/"
 
 CSS = """*{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#263445;font:16px/1.72 Arial,sans-serif}
-.top{background:#172231;color:#fff;padding:16px 22px}.top-inner{max-width:1060px;margin:auto;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.top a{color:#f0b45d;text-decoration:none}.brand{font-weight:700}
+.top{background:#fff;color:#263445;padding:14px 22px;border-bottom:1px solid #dfe5ec}.top-inner{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap}.top .brand{font-weight:700;color:#263445}.top .site-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px}.top .site-nav a{color:#205f9d;text-decoration:none;font-weight:600}.top .site-nav a:hover,.top .site-nav a:focus{text-decoration:underline;color:#173f68}
 main{max-width:900px;margin:0 auto;padding:38px 22px 70px}.crumbs{font-size:14px;color:#687789;margin-bottom:20px}.crumbs a{color:#286bb2;text-decoration:none}
 h1{font-size:clamp(30px,5vw,43px);line-height:1.2;color:#1b2b40;margin:12px 0 18px}h2{font-size:26px;line-height:1.3;color:#1b2b40;margin:36px 0 12px}h3{font-size:20px;color:#263b53;margin:24px 0 8px}
 .lead{font-size:19px;color:#536477}.cover{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #dfe6ee;margin:26px 0 30px;background:#f3f6fa}
@@ -31,10 +31,13 @@ table{width:100%;border-collapse:collapse;margin:18px 0;background:#fff}th,td{bo
 footer{border-top:1px solid #dce3eb;margin-top:45px;padding-top:20px;color:#687789;font-size:14px}.foot-links{margin-bottom:8px}footer a{color:#205f9d;text-decoration:none}.foot-note{margin-top:8px}
 @media(max-width:600px){main{padding:28px 16px 50px}table{font-size:14px}th,td{padding:8px}}"""
 
-TOP = ('<div class="top"><div class="top-inner"><div class="brand">'
+TOP = ('<header class="top"><div class="top-inner"><div class="brand">'
        'Металлообработка · ИП Коротков С.В.'
-       '</div><div><a href="/uslugi/">Услуги</a> · <a href="/kontakty/">Контакты</a> · '
-       '<a href="/stati/">Статьи</a></div></div></div>')
+       '</div><nav class="site-nav" aria-label="Основная навигация">'
+       '<a href="/">Главная</a><a href="/uslugi/">Услуги</a>'
+       '<a href="/dostavka_i_regiony/">Доставка и регионы</a>'
+       '<a href="/kontakty/">Контакты</a><a href="/stati/">Статьи</a>'
+       '</nav></div></header>')
 
 FOOTER = ('<footer><div class="foot-links">'
           '<a href="/">Главная</a> · '
@@ -209,6 +212,14 @@ def main():
             q = subprocess.run([sys.executable, "scripts/site_quality_fix_v1.py", tgt], cwd=str(src))
             if q.returncode:
                 raise SystemExit("site_quality_fix_v1 (%s) failed: %d" % (tgt, q.returncode))
+
+    # Replace broken legacy Kubio desktop/mobile menus with one static responsive nav.
+    navfix = src / "scripts" / "unify_navigation_v1.py"
+    if navfix.exists():
+        for tgt in (args.target, "."):
+            q = subprocess.run([sys.executable, str(navfix), tgt], cwd=str(src))
+            if q.returncode:
+                raise SystemExit("unify_navigation_v1 (%s) failed: %d" % (tgt, q.returncode))
 
     # SEO fix v1.1 (sources copy): keep the main-branch copy of the page in sync
     # with the published version (title/H1/canonical), then commit and push main.

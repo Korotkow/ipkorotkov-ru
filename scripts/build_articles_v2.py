@@ -229,6 +229,14 @@ def main():
             if d.returncode:
                 raise SystemExit("wp_detox_v1 (%s) failed: %d" % (tgt, d.returncode))
 
+    # WP detox v2: strip dead classes from markup, drop dead Forminator CSS links.
+    detox2 = src / "scripts" / "wp_detox_v2.py"
+    if detox2.exists():
+        for tgt in (args.target, "."):
+            d = subprocess.run([sys.executable, str(detox2), tgt], cwd=str(src))
+            if d.returncode:
+                raise SystemExit("wp_detox_v2 (%s) failed: %d" % (tgt, d.returncode))
+
     # SEO fix v1.1 (sources copy): keep the main-branch copy of the page in sync
     # with the published version (title/H1/canonical), then commit and push main.
     if seo.exists():

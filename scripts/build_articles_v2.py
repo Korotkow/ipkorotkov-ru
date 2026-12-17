@@ -202,6 +202,14 @@ def main():
             if r4.returncode:
                 raise SystemExit("canonical_fix_v1 (%s) failed: %d" % (tgt, r4.returncode))
 
+    # Targeted quality fixes: missing H1s, self-canonical, delivery limits, menu order.
+    quality = src / "scripts" / "site_quality_fix_v1.py"
+    if quality.exists():
+        for tgt in (args.target, "."):
+            q = subprocess.run([sys.executable, "scripts/site_quality_fix_v1.py", tgt], cwd=str(src))
+            if q.returncode:
+                raise SystemExit("site_quality_fix_v1 (%s) failed: %d" % (tgt, q.returncode))
+
     # SEO fix v1.1 (sources copy): keep the main-branch copy of the page in sync
     # with the published version (title/H1/canonical), then commit and push main.
     if seo.exists():

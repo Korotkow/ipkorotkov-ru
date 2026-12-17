@@ -17,6 +17,11 @@ jobs:
           ref: gh-pages
           path: site
           fetch-depth: 0
+      - name: Copy service cover images from main into published site
+        run: |
+          mkdir -p site/images
+          cp -a main-src/images/. site/images/
+
       - name: Generate pages
         working-directory: main-src
         run: python3 scripts/build_articles_v2.py --target ../site

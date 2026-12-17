@@ -7,6 +7,7 @@ GitHub Pages repository, so the responsive visibility rules are unavailable.
 This idempotent fixer hides those legacy menu containers and adds one
 responsive, accessible static navigation to every affected HTML page.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -28,11 +29,45 @@ NAV = """<nav class="site-nav" aria-label="Основная навигация">
 <a href="/stati/">Статьи</a>
 </div></nav>"""
 
+# v2: replace the legacy light header of the generated articles and the dark
+# mini-template header of the static pages with one identical top bar.
+NAV2 = ('<nav class="site-nav" aria-label="Основная навигация"><div class="site-nav-inner">\n'
+        '<a href="/">Главная</a>\n'
+        '<a href="/uslugi/">Услуги</a>\n'
+        '<a href="/dostavka_i_regiony/">Доставка и регионы</a>\n'
+        '<a href="/kontakty/">Контакты</a>\n'
+        '<a href="/stati/">Статьи</a>\n'
+        '</div></nav>')
+
+STYLE2 = ('<style id="unified-top-nav">\n'
+          '.site-nav{width:100%;background:#fff;border-bottom:1px solid #dfe5ec;position:relative;z-index:20}\n'
+          '.site-nav-inner{max-width:1120px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 26px}\n'
+          '.site-nav a{display:inline-block;color:#205f9d;text-decoration:none;font:600 15px/1.4 Arial,sans-serif;padding:5px 0}\n'
+          '.site-nav a:hover,.site-nav a:focus{text-decoration:underline;color:#173f68}\n'
+          '@media(max-width:640px){.site-nav-inner{justify-content:flex-start;padding:10px 16px;gap:7px 17px}.site-nav a{font-size:14px}}\n'
+          '</style>')
+
 def patch(path: Path) -> bool:
     try:
         data = path.read_text(encoding="utf-8")
     except (OSError, UnicodeError):
         return False
+
+    # v2: replace the legacy generated-article header and the dark mini-template
+    # header with the same unified top bar (before the Kubio handling below).
+    if 'id="unified-top-nav"' not in data and ('<header class="top">' in data or '<div class="top">' in data):
+        hm = re.search(r'<header class="top">.*?</header>', data, flags=re.S)
+        if not hm:
+            hm = re.search(r'<div class="top">.*?</div></div></div>', data, flags=re.S)
+        if hm:
+            data = data[:hm.start()] + NAV2 + data[hm.end():]
+            if "</head>" in data:
+                data = data.replace("</head>", STYLE2 + "\n</head>", 1)
+            else:
+                data = STYLE2 + "\n" + data
+            path.write_text(data, encoding="utf-8")
+            print("unified header (v2):", path)
+            return True
 
     # Generated minimal-design articles already use their own unified nav.
     if 'class="site-nav"' in data:
@@ -48,7 +83,6 @@ def patch(path: Path) -> bool:
             data = STYLE + "\n" + data
 
     if "<body" in data:
-        import re
         data, n = re.subn(r"(<body\b[^>]*>)", r"\1\n" + NAV, data, count=1, flags=re.I)
         if not n:
             print("WARNING: body tag not found:", path)

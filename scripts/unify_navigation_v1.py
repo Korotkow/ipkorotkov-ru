@@ -83,7 +83,7 @@ def patch(path: Path) -> bool:
         if static_style_re.search(data):
             data = static_style_re.sub(STYLE, data, count=1)
         elif "</head>" in data:
-            data = data.replace("</head>", STYLE + "\\n</head>", 1)
+            data = data.replace("</head>", STYLE + "\n</head>", 1)
 
     # v2.2: drop the legacy article-site-nav block and its stylesheet before
     # any other handling, on every page.

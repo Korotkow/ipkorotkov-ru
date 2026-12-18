@@ -38,7 +38,7 @@ jobs:
           from pathlib import Path
           for path in Path('site').rglob('*.html'):
               text = path.read_text(encoding='utf-8')
-              fixed = text.replace(r'content:"\\\\2014\\\\00a0"', 'content:"— "')
+              fixed = text.replace(r'content:"\\2014\\00a0"', 'content:"— "')
               if fixed != text:
                   path.write_text(fixed, encoding='utf-8')
                   print(f'Fixed footer separators: {path}')

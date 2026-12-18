@@ -13,7 +13,12 @@ from pathlib import Path
 
 STYLE = """<style id="static-unified-navigation">
 .kubio-dropdown-menu,.kubio-accordion-menu,
-.wp-block-kubio-dropdown-menu,.wp-block-kubio-accordion-menu{display:none!important}
+.wp-block-kubio-dropdown-menu,.wp-block-kubio-accordion-menu,
+.wp-block-kubio-navigation-section__nav,
+.wp-block-kubio-menu-offscreen,
+.wp-block-kubio-menu-offscreen__offscreenOverlay,
+.h-navigation-padding,
+[data-kubio="kubio/navigation"]{display:none!important}
 .site-nav{width:100%;background:#fff;border-bottom:1px solid #dfe5ec;position:relative;z-index:20}
 .site-nav-inner{max-width:1120px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 26px}
 .site-nav a{display:inline-block;color:#205f9d;text-decoration:none;font:600 15px/1.4 Arial,sans-serif;padding:5px 0}
@@ -60,6 +65,24 @@ def patch(path: Path) -> bool:
         return False
 
     original = data
+
+    # Hide the complete legacy Kubio navigation shell, not just its inner menu.
+    # Older exported pages retain desktop/mobile wrappers whose labels and
+    # spacing can leak into the layout when the original Kubio CSS is absent.
+    legacy_nav = re.search(
+        r'data-kubio=["\\']kubio/navigation["\\']|'
+        r'class=["\\'][^"\\']*(?:wp-block-kubio-navigation-section__nav|'
+        r'wp-block-kubio-menu-offscreen|kubio-dropdown-menu|kubio-accordion-menu)',
+        data, flags=re.I
+    )
+    if legacy_nav:
+        static_style_re = re.compile(
+            r'<style id="static-unified-navigation">.*?</style>', flags=re.S
+        )
+        if static_style_re.search(data):
+            data = static_style_re.sub(STYLE, data, count=1)
+        elif "</head>" in data:
+            data = data.replace("</head>", STYLE + "\\n</head>", 1)
 
     # v2.2: drop the legacy article-site-nav block and its stylesheet before
     # any other handling, on every page.

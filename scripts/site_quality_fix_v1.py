@@ -51,11 +51,11 @@ ENTRY_RE = re.compile(
 )
 
 OFFICE_CARD_RE = re.compile(
-    r'(?P<prefix><!--[^\\n]*-->\\s*)?(?P<card><div class="office-card">[^\\n]*</div>)'
+    r'(?P<prefix><!--[^\n]*-->\s*)?(?P<card><div class="office-card">[^\n]*</div>)'
 )
 
 def dedupe_office_cards(data: str):
-    """Remove only byte-distinct office cards with identical visible content."""
+    """Remove only cards whose visible content is repeated exactly."""
     seen = set()
     spans = []
     for match in OFFICE_CARD_RE.finditer(data):

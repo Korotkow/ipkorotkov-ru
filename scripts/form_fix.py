@@ -70,6 +70,15 @@ def main(site):
             except Exception as exc:
                 print("form_fix write failed:", path, exc)
     print("form_fix total:", total, "ajax:", ajax)
+
+    # metrika_fix_v1: insert the Yandex.Metrika counter into every page that lacks it.
+    metrika = os.path.join(os.path.dirname(os.path.abspath(__file__)), "metrika_fix_v1.py")
+    if os.path.isfile(metrika):
+        import subprocess
+        r = subprocess.run([sys.executable, metrika, site])
+        if r.returncode:
+            raise SystemExit("metrika_fix_v1 failed: %d" % r.returncode)
+
     return 0
 
 

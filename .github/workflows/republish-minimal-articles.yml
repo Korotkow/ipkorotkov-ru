@@ -26,6 +26,9 @@ jobs:
           mkdir -p site/uslugi
           cp main-src/uslugi/index.html site/uslugi/index.html
 
+      - name: Publish simplified homepage
+        run: cp main-src/index.html site/index.html
+
       - name: Generate pages
         working-directory: main-src
         run: python3 scripts/build_articles_v2.py --target ../site

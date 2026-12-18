@@ -15,6 +15,8 @@
      form-base, form-full, utilities, grid, form-80 (~155 КБ на главную).
 
 НЕ трогает: классы внутри <script>/<style>, живые CSS-классы, файлы CSS на диске.
+Пропускает файлы без <style>: без CSS на странице любой класс выглядит мёртвым
+(урок 18.12: v2 срезал class="lead" из исходников статей scripts/articles).
 Идемпотентен. Нужен запуск после wp_detox_v1 (CSS/JS-мусор уже удалён).
 """
 import re
@@ -125,6 +127,10 @@ def main():
             with open(path, encoding="utf-8", errors="replace") as f:
                 h = f.read()
         except Exception:
+            continue
+        if "<style" not in h.lower():
+            # no inline CSS on this page: any class would look dead (article
+            # sources, fragments). Stripping classes there is destructive.
             continue
         base = os.path.dirname(path)
         nh, ch, _ = page_detox(h, base)

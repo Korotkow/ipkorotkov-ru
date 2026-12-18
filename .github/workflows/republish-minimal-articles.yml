@@ -32,6 +32,18 @@ jobs:
       - name: Generate pages
         working-directory: main-src
         run: python3 scripts/build_articles_v2.py --target ../site
+      - name: Fix escaped footer separators
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for path in Path('site').rglob('*.html'):
+              text = path.read_text(encoding='utf-8')
+              fixed = text.replace(r'content:"\\\\2014\\\\00a0"', 'content:"— "')
+              if fixed != text:
+                  path.write_text(fixed, encoding='utf-8')
+                  print(f'Fixed footer separators: {path}')
+          PY
+
       - name: disable FormSubmit captcha on contact forms (v32)
         working-directory: main-src
         run: python3 scripts/form_fix.py ../site

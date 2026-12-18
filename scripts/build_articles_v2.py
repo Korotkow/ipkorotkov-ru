@@ -29,7 +29,7 @@ h1{font-size:clamp(30px,5vw,43px);line-height:1.2;color:#1b2b40;margin:12px 0 18
 p{margin:12px 0}ul,ol{padding-left:25px}li{margin:7px 0}a{color:#205f9d}.note{background:#edf3f8;border-left:4px solid #6686a6;padding:14px 18px;margin:20px 0;border-radius:5px}
 table{width:100%;border-collapse:collapse;margin:18px 0;background:#fff}th,td{border:1px solid #dce3eb;padding:11px;text-align:left;vertical-align:top}th{background:#edf2f7;color:#20344c}
 footer{border-top:1px solid #dce3eb;margin-top:45px;padding-top:20px;color:#687789;font-size:14px}.foot-links{margin-bottom:8px}footer a{color:#205f9d;text-decoration:none}.foot-note{margin-top:8px}
-@media(max-width:600px){main{padding:28px 16px 50px}table{font-size:14px}th,td{padding:8px}}}"""
+@media(max-width:600px){main{padding:28px 16px 50px}table{font-size:14px}th,td{padding:8px}}"""
 
 TOP = ('<header class="top"><div class="top-inner"><div class="brand">'
        'Металлообработка · ИП Коротков С.В.'

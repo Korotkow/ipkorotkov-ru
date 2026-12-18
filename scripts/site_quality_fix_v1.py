@@ -5,6 +5,7 @@ Runs against both the main source checkout and the gh-pages build target.
 Only known pages/strings are changed; missing pages and already-correct values
 are skipped. The script is intentionally idempotent.
 """
+import html
 import re
 import sys
 from pathlib import Path
@@ -49,6 +50,27 @@ ENTRY_RE = re.compile(
     re.I,
 )
 
+OFFICE_CARD_RE = re.compile(
+    r'(?P<prefix><!--[^\\n]*-->\\s*)?(?P<card><div class="office-card">[^\\n]*</div>)'
+)
+
+def dedupe_office_cards(data: str):
+    """Remove only byte-distinct office cards with identical visible content."""
+    seen = set()
+    spans = []
+    for match in OFFICE_CARD_RE.finditer(data):
+        card = match.group("card").replace("</p</div>", "</p></div>")
+        visible = html.unescape(re.sub(r"<[^>]*>", " ", card))
+        key = " ".join(visible.casefold().split())
+        if key in seen:
+            spans.append((match.start(), match.end()))
+        else:
+            seen.add(key)
+    for start, end in reversed(spans):
+        data = data[:start] + data[end:]
+    data = data.replace("</p</div>", "</p></div>")
+    return data, len(spans)
+
 def patch_page(page: Path, slug: str) -> bool:
     data = page.read_text(encoding="utf-8")
     original = data
@@ -69,6 +91,11 @@ def patch_page(page: Path, slug: str) -> bool:
             print("canonical fixed:", slug)
 
     if slug == "dostavka_i_regiony":
+        data, removed_cards = dedupe_office_cards(data)
+        if removed_cards:
+            print("duplicate SDEK office cards removed:", removed_cards)
+        if "</p</div>" not in data and "</p</div>" in original:
+            print("malformed office-card closing tag fixed")
         for old in OLD_SIZE_CLAIMS:
             if old in data:
                 data = data.replace(old, NEW_SIZE_CLAIM, 1)

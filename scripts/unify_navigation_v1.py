@@ -70,7 +70,7 @@ def patch(path: Path) -> bool:
     # Older exported pages retain desktop/mobile wrappers whose labels and
     # spacing can leak into the layout when the original Kubio CSS is absent.
     legacy_nav = re.search(
-        r"""data-kubio=["']kubio/navigation["']|""",
+        r"""data-kubio=["']kubio/navigation["']""",
         data, flags=re.I
     ) or re.search(
         r"""class=["'][^"']*(?:wp-block-kubio-navigation-section__nav|wp-block-kubio-menu-offscreen|kubio-dropdown-menu|kubio-accordion-menu)""",

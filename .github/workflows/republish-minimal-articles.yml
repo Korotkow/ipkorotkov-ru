@@ -36,6 +36,16 @@ jobs:
         working-directory: main-src
         run: python3 scripts/form_fix.py ../site
 
+      - name: Validate simplified homepage
+        run: |
+          test "$(grep -o '<h1' site/index.html | wc -l)" -eq 1
+          grep -q 'class="rvx-item"' site/index.html
+          grep -q 'aria-label="Профи.ру — проверенные отзывы"' site/index.html
+          grep -q "ym(113864441, 'init'" site/index.html
+          grep -q 'Пункты выдачи заказов СДЭК в Московской области' site/index.html
+          grep -q 'Полезные материалы и услуги' site/index.html
+          ! grep -q 'kubio-block-library-css' site/index.html
+
       - name: Commit and push
         working-directory: site
         run: |

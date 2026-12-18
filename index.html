@@ -263,6 +263,9 @@ h1{font-size:clamp(29px,4vw,43px);line-height:1.16;letter-spacing:-.025em;margin
       max-height: 15cm;
       overflow-y: hidden;
       transition: max-height .25s ease;
+    }.metal-seo-delivery .metal-table-wrap.is-expanded{
+      max-height: 10000px;
+      overflow-y: visible;
     }.metal-seo-delivery .metal-pvz-toggle{
       display: inline-block;
       margin: 0 0 18px;
@@ -1032,4 +1035,18 @@ h1{font-size:clamp(29px,4vw,43px);line-height:1.16;letter-spacing:-.025em;margin
 </section>
 </main>
 <footer class="site-footer"><div class="wrap footer-inner"><div><strong>ИП Коротков С. В. · Металлообработка</strong><br>г. Нерехта, ул. Чернышевского, гараж 41.</div><div>Работаем по Москве и Московской области<br><a href="tel:+79051521638">+7-905-152-16-38</a></div><div><a href="/uslugi/">Услуги</a> · <a href="/dostavka_i_regiony/">Доставка и регионы</a> · <a href="/kontakty/">Контакты</a> · <a href="/stati/">Статьи</a></div></div></footer>
+
+<script>
+(function () {
+  var toggle = document.querySelector('.metal-seo-delivery .metal-pvz-toggle');
+  var tableWrap = document.querySelector('.metal-seo-delivery .metal-table-wrap');
+  if (!toggle || !tableWrap) return;
+  toggle.addEventListener('click', function () {
+    var expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    tableWrap.classList.toggle('is-expanded', !expanded);
+    toggle.textContent = expanded ? 'Показать все пункты выдачи' : 'Свернуть список пунктов выдачи';
+  });
+})();
+</script>
 </body></html>

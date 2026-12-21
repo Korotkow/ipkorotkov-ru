@@ -274,6 +274,13 @@ def main():
                 if r6.returncode:
                     raise SystemExit("%s (%s) failed: %d" % (fix_name, tgt, r6.returncode))
 
+    # v42: apply services_patch_v1 to the published tree as well (legacy
+    # articles live only in gh-pages; the block is idempotent).
+    if sp.exists():
+        r7 = subprocess.run([sys.executable, str(sp), args.target], cwd=str(src))
+        if r7.returncode:
+            raise SystemExit("services_patch_v1 (%s) failed: %d" % (args.target, r7.returncode))
+
     # SEO fix v1.1 (sources copy): keep the main-branch copy of the page in sync
     # with the published version (title/H1/canonical), then commit and push main.
     if seo.exists():
@@ -292,3 +299,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

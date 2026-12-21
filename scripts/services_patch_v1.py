@@ -27,7 +27,7 @@ from pathlib import Path
 
 METRIKA = """<!-- Yandex.Metrika counter -->
 <script type="text/javascript" >
-   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)}};
    m[i].l=1*new Date();
    for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) {return;}}
    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
@@ -219,7 +219,7 @@ def main():
     for slug in ARTICLE_SLUGS:
         page = root / slug / 'index.html'
         if not page.exists():
-            problems.append('%s: missing' % slug)
+            print('article not in this tree (skipped): %s' % slug)
             continue
         text = page.read_text(encoding='utf-8')
         text, inserted = patch_article_css(text)

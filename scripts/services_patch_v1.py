@@ -14,6 +14,8 @@ Patches in place, inside the main checkout (cwd):
   uslugi:
     - wording of the laser cutting hero line (mediation, not in-house)
     - insert the Yandex.Metrika counter when missing
+  legacy articles (ARTICLE_SLUGS):
+    - insert the same responsive CSS block when missing
 
 Usage: python3 scripts/services_patch_v1.py <root>
 (the script must be run from a checkout of main; <root> defaults to ".")
@@ -111,6 +113,64 @@ def patch_uslugi(text):
     return text
 
 
+ARTICLE_CSS_BLOCK = (
+    '<style id="service-pages-responsive-css">'
+    '#kubio .style-local-28-container{margin-left:auto;margin-right:auto;}'
+    '.wp-block-post-content{padding-left:16px;padding-right:16px;}'
+    '@media (min-width:768px){.wp-block-post-content{padding-left:0;padding-right:0;}}'
+    '.ru-x{max-width:min(1080px, calc(100% - 32px));}'
+    '.ru-x ul{flex-wrap:wrap;}'
+    '@media (max-width:600px){'
+    '.wp-block-post-content{font-size:16px;line-height:1.6;}'
+    '.ru-x{width:calc(100% - 24px);max-width:100%;margin:22px auto;padding:16px;}'
+    '}'
+    '</style>')
+
+ARTICLE_SLUGS = ("iz-chem-delayut-vtulki",
+                 "chertezhi-na-zakaz-kakie-dannye-nuzhny",
+                 "izgotovlenie-flantsev-na-zakaz",
+                 "izgotovlenie-rolikov-na-zakaz",
+                 "izgotovlenie-shkivov-na-zakaz",
+                 "izgotovlenie-valov-na-zakaz",
+                 "izgotovlenie-vtulok-na-zakaz",
+                 "kak-podgotovit-chertezh-dlya-tokarya",
+                 "lazernaya-rezka-listovogo-metalla",
+                 "tokarnye-i-frezernye-raboty-na-ruchnyh-stankah")
+
+
+def patch_article_css(text):
+    """Insert the responsive CSS block (same as on service pages) into legacy articles."""
+    if 'service-pages-responsive-css' in text:
+        return text, False
+    if '</head>' not in text:
+        return text, False
+    return text.replace('</head>', ARTICLE_CSS_BLOCK + '\n</head>', 1), True
+
+
+PHOTO_URL = "izgotovlenie-vtulok-na-zakaz-e1650221854202.jpg"
+
+PHOTO_LEAD = ('Токарная обработка — основной способ получить деталь вращения. '
+              'Типовые заказы:</p>')
+
+PHOTO_FIGURE = (
+    '<figure style="margin:0;">'
+    '<img src="../wp-content/uploads/2026/10/' + PHOTO_URL + '" '
+    'alt="Партия токарных деталей — втулки и валы на верстаке" loading="lazy" '
+    'style="width:100%;height:auto;border-radius:12px;border:1px solid #dfe6ee;margin:20px 0 8px;">'
+    '<figcaption style="font-size:14px;color:#5a6472;margin:0 0 20px;">'
+    'Нестандартные детали по чертежам заказчика из Красногорска'
+    '</figcaption></figure>')
+
+
+def patch_tokarnye_photo(text):
+    """Insert the real workshop photo (from the homepage cases) once."""
+    if PHOTO_URL in text:
+        return text, False
+    if PHOTO_LEAD not in text:
+        return text, False
+    return text.replace(PHOTO_LEAD, PHOTO_LEAD + '\n\n' + PHOTO_FIGURE, 1), True
+
+
 def check_service_page(text):
     bad = []
     if 'lodash-js-after' in text: bad.append('lodash')
@@ -133,7 +193,13 @@ def main():
             continue
         text = page.read_text(encoding='utf-8')
         text = patch_service_page(text)
+        if slug == 'tokarnye-raboty-na-zakaz':
+            text, inserted = patch_tokarnye_photo(text)
+            if inserted:
+                print('inserted tokarnye workshop photo')
         bad = check_service_page(text)
+        if slug == 'tokarnye-raboty-na-zakaz' and PHOTO_URL not in text:
+            bad = bad + ['photo-missing']
         if bad:
             problems.append('%s: %s' % (slug, ','.join(bad)))
         page.write_text(text, encoding='utf-8')
@@ -150,6 +216,16 @@ def main():
         print('patched uslugi (%d bytes)' % len(text))
     else:
         problems.append('uslugi: missing')
+    for slug in ARTICLE_SLUGS:
+        page = root / slug / 'index.html'
+        if not page.exists():
+            problems.append('%s: missing' % slug)
+            continue
+        text = page.read_text(encoding='utf-8')
+        text, inserted = patch_article_css(text)
+        if inserted:
+            print('inserted article responsive css: %s' % slug)
+        page.write_text(text, encoding='utf-8')
     if problems:
         print('SERVICES PATCH PROBLEMS:', problems)
         return 1

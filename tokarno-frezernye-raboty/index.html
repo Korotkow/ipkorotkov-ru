@@ -86,7 +86,72 @@
 .site-nav a:hover,.site-nav a:focus{text-decoration:underline;color:#173f68}
 @media(max-width:640px){.site-nav-inner{justify-content:flex-start;padding:10px 16px;gap:7px 17px}.site-nav a{font-size:14px}}
 </style>
-<link rel="stylesheet" href="../assets/css/service-pages.css">
+<style id="service-pages-responsive-css">
+/* Адаптивная вёрстка однотипных страниц услуг */
+.wp-block-post-content {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wp-block-post-content img,
+.wp-block-post-content figure {
+  max-width: 100%;
+  height: auto;
+}
+.wp-block[data-kubio="kubio/query-pagination"] {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 26px 0 18px;
+}
+.wp-block[data-kubio="kubio/query-pagination"] > div:nth-child(2) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.wp-block[data-kubio="kubio/query-pagination"] > div:nth-child(2) > div {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.wp-block[data-kubio="kubio/query-pagination"] a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 10px 18px;
+  text-align: center;
+  white-space: normal;
+}
+.ru-x {
+  box-sizing: border-box;
+  max-width: min(1080px, calc(100% - 32px));
+}
+.ru-x ul { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .wp-block-post-content { font-size: 16px; line-height: 1.6; }
+  .wp-block[data-kubio="kubio/query-pagination"] > div:nth-child(2) { gap: 10px; }
+  .wp-block[data-kubio="kubio/query-pagination"] > div:nth-child(2) > div { flex: 1 1 130px; }
+  .wp-block[data-kubio="kubio/query-pagination"] a {
+    display: flex;
+    width: 100%;
+    padding: 10px 12px;
+  }
+  .ru-x {
+    width: calc(100% - 24px);
+    max-width: 100%;
+    margin: 22px auto;
+    padding: 16px;
+  }
+  .ru-x ul { display: flex; flex-direction: column; gap: 10px; }
+}
+</style>
 </head>
 
 <body class="">

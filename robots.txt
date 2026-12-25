@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /*kubio-preview
+Disallow: /*%3F
+Disallow: /*?p=
+Disallow: /*?page_id=
 Sitemap: https://ipkorotkov.ru/sitemap.xml
